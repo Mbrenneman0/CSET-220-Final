@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Database\Factories\UserFactory;
+use App\Enums\UserRole;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,16 +27,24 @@ class Role extends Model
 {
     use HasFactory;
 
+    /*
+    COLUMN NAMES
+        - for ensuring universal naming with autofill
+    */
+    public const ROLE_ID = 'role_id';
+    public const ROLE_NAME = 'role_name';
+
     protected $table = 'roles';
 
-    protected $primaryKey = 'role_id';
+    protected $primaryKey = self::ROLE_ID;
 
     protected $fillable = [
-        'role_name',
+        self::ROLE_NAME,
     ];
 
     public function users()
     {
-        return $this->hasMany(User::class, 'role_id', 'role_id');
+        return $this->hasMany(User::class, self::ROLE_ID, User::ROLE_ID);
     }
+
 }
