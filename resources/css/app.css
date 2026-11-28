@@ -1,3 +1,19 @@
+/* Shared components */
+@import './components/header.css';
+@import './components/sidebar.css';
+@import './components/footer.css';
+
+/* General application styling */
+*{
+    margin: 0;
+    box-sizing: border-box;
+}
+.page-container{
+    display: flex;
+    height: 100%;
+}
+
+/* Preloaded
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
@@ -140,4 +156,4 @@
     body {
         @apply bg-background text-foreground;
     }
-}
+} */

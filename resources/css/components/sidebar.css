@@ -1,0 +1,26 @@
+aside {
+    width: 200px;
+    background-color: #e8eef2;
+    padding: 20px;
+}
+
+aside h2 {
+    font-size: 20px;
+}
+
+aside nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+aside a {
+    text-decoration: none;
+    color: #2c526b;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+aside a:hover {
+    background-color: #cbdce6;
+}
