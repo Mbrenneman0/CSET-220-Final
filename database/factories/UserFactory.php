@@ -4,6 +4,8 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\User;
+use App\Enums\UserRole;
+use App\Models\Role;
 
 class UserFactory extends Factory
 {
@@ -24,5 +26,15 @@ class UserFactory extends Factory
             'DOB' => $this->faker->date(),
             'is_approved' => $this->faker->randomNumber(1),
         ];
+    }
+
+    public function withRole(UserRole $role): static
+    {
+        return $this->state([
+            User::ROLE_ID => Role::where(
+                Role::ROLE_NAME,
+                $role->value
+            )->firstOrFail()->getKey(),
+        ]);
     }
 }
