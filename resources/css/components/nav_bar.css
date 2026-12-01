@@ -1,0 +1,19 @@
+#admin_nav{
+    display: flex;
+    background-color: #e8eef2;
+    width: 100%;
+}
+
+#admin_nav button{
+    margin: 0 2pt;
+    padding: 5pt 8pt;
+
+    background: none;
+    border: none;
+}
+
+#admin_nav button.active, #admin_nav button:hover{
+    border-top: 1pt solid black;
+    font-weight: bold;
+    background-color: aliceblue;
+}

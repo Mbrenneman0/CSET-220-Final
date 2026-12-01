@@ -1,14 +1,25 @@
-<script setup lang="ts">
-import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
-import type { BreadcrumbItem } from '@/types';
-
-const { breadcrumbs = [] } = defineProps<{
-    breadcrumbs?: BreadcrumbItem[];
-}>();
+<script setup>
+    import Header from '../components/header.vue';
+    import Sidebar from '../components/sidebar.vue';
+    import Footer from '../components/footer.vue';
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <slot />
-    </AppLayout>
+    <div class="app-layout">
+
+        <Header />
+
+        <div class="main-layout">
+
+            <Sidebar />
+
+            <main>
+                <slot></slot>
+            </main>
+
+        </div>
+
+        <Footer />
+
+    </div>
 </template>
