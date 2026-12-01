@@ -3,7 +3,10 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Enums\UserRole;
+use App\Enums\EmergencyRelation;
 use App\Models\Patient;
+use App\Models\User;
 
 class PatientFactory extends Factory
 {
@@ -15,12 +18,18 @@ class PatientFactory extends Factory
     public function definition(): array
     {
         return [
-            'patient_id' => \App\Models\User::factory(),
-            'family_code' => $this->faker->unique()->randomNumber(),
-            'emergency_contact' => $this->faker->word(),
-            'emergency_phone' => $this->faker->word(),
-            'emergency_relation' => $this->faker->word(),
-            'admission_date' => $this->faker->date(),
+            Patient::PATIENT_ID => User::factory()->withRole(UserRole::PATIENT),
+            Patient::FAMILY_CODE => $this->faker->unique()->randomNumber(),
+            Patient::EMERGENCY_CONTACT => $this->faker->word(),
+            Patient::EMERGENCY_PHONE => fake()->unique()->numerify('##########'),
+            Patient::EMERGENCY_RELATION => fake()->randomElement(EmergencyRelation::cases())->value,
+            Patient::ADMISSION_DATE => function (array $attributes) {
+                $user = User::findOrFail($attributes[Patient::PATIENT_ID]);
+
+                $max_diff = max($user->dob->age - Patient::MIN_ADMISSION_AGE, 0);
+
+                return fake()->dateTimeBetween("-{$max_diff} years", now());
+            },
         ];
     }
 }

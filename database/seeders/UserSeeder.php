@@ -16,8 +16,7 @@ class UserSeeder extends Seeder
         $this->call([
             EmployeeSeeder::class,
             PatientSeeder::class,
-            FamilyMemberSeeder::class,
-            UserFactory::class
+            FamilyMemberSeeder::class
         ]);
     }
 }
