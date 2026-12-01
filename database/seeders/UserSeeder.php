@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Database\Factories\UserFactory;
 
 class UserSeeder extends Seeder
 {
@@ -12,6 +13,11 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        $this->call([
+            EmployeeSeeder::class,
+            PatientSeeder::class,
+            FamilyMemberSeeder::class,
+            UserFactory::class
+        ]);
     }
 }
