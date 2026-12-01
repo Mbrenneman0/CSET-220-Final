@@ -90,6 +90,7 @@ class User extends Authenticatable
         self::PHONE_NUMBER,
         self::PASSWORD,
         self::DOB,
+        self::IS_APPROVED,
     ];
 
     protected $hidden = [

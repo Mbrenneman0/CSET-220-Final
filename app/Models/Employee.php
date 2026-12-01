@@ -38,6 +38,7 @@ class Employee extends Model
     public $incrementing = false;
 
     protected $fillable = [
+        self::EMPLOYEE_ID,
         self::SALARY
     ];
 
