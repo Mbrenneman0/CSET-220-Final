@@ -2,7 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Enums\UserRole;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder
@@ -12,6 +13,10 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        foreach(UserRole::cases() as $role){
+            Role::firstOrCreate([
+                Role::ROLE_NAME => $role->value,
+            ]);
+        }
     }
 }

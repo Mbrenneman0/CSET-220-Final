@@ -78,7 +78,7 @@ class Patient extends Model
 
     public function prescriptions()
     {
-        return $this->hasMany(Prescription::class, 'patient_id', self::PATIENT_ID);
+        return $this->hasMany(Prescription::class, Prescription::PATIENT_ID, self::PATIENT_ID);
     }
 
     public function care_activities()
