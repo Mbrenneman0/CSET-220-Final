@@ -8,24 +8,13 @@
     <title>@yield('title', 'Healthcare Management')</title>
 
     {{-- USE INSTEAD OF CSS LINKS :: Pulls css for assets of the page from the app.css page in the resources folder --}}
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @inertiaHead
 </head>
 
 <body>
 
-    @include('components.header')
-
-    <div class="page-container">
-
-        @include('components.sidebar')
-
-        <main>
-            <h1>test test</h1>
-        </main>
-
-    </div>
-
-    @include('components.footer')
+    @inertia
 
 </body>
 </html>

@@ -2,6 +2,7 @@
 @import './components/header.css';
 @import './components/sidebar.css';
 @import './components/footer.css';
+@import './components/nav_bar.css';
 
 /* General application styling */
 *{
@@ -11,6 +12,9 @@
 .page-container{
     display: flex;
     height: 100%;
+}
+main{
+    width: 100%;
 }
 
 /* Preloaded
