@@ -31,12 +31,7 @@ class DatabaseSeeder extends Seeder
         // Build new data
         $this->call([
             RoleSeeder::class,
-            AdminSeeder::class,
-            SupervisorSeeder::class,
-            DoctorSeeder::class,
-            CaregiverSeeder::class,
-            PatientSeeder::class,
-            FamilyMemberSeeder::class,
+            UserSeeder::class,
             MedicationSeeder::class,
             CareGroupSeeder::class
 

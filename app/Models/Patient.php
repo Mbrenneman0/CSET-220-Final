@@ -43,6 +43,8 @@ class Patient extends Model
     public const EMERGENCY_PHONE = 'emergency_phone';
     public const EMERGENCY_RELATION = 'emergency_relation';
     public const ADMISSION_DATE = 'admission_date';
+    public const FAMILY_CODE = 'family_code';
+    public const MIN_ADMISSION_AGE = 60;
 
     protected $table = 'patients';
 
@@ -55,6 +57,7 @@ class Patient extends Model
         self::EMERGENCY_PHONE,
         self::EMERGENCY_RELATION,
         self::ADMISSION_DATE,
+        self::FAMILY_CODE
     ];
 
     protected $casts = [
@@ -78,7 +81,7 @@ class Patient extends Model
 
     public function prescriptions()
     {
-        return $this->hasMany(Prescription::class, 'patient_id', self::PATIENT_ID);
+        return $this->hasMany(Prescription::class, Prescription::PATIENT_ID, self::PATIENT_ID);
     }
 
     public function care_activities()
