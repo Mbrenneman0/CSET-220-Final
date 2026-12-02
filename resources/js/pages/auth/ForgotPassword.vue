@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
-import { login } from '@/routes';
+import { login } from '@/routes/auth';
 
 defineOptions({
     layout: {

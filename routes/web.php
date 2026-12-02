@@ -9,7 +9,7 @@ Route::inertia('/', 'welcome')->name('home');
 
 // auth
 Route::prefix('auth')->name('auth.')->group(function () {
-    Route::inertia('/Login', 'auth/Login')->name('Login');
+    Route::inertia('/Login', 'auth/Login')->name('login');
     Route::inertia('/register', 'auth/register')->name('register');
     Route::inertia('/employee-register', 'auth/employee-register')->name('employee-register');
 });
