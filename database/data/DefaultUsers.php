@@ -18,6 +18,7 @@ return [
         'role' => UserRole::PATIENT,
         'age_range' => ['min' => 70, 'max' => 100],
         'is_approved' => true,
+        'family_code' => '1111',
     ],
     [
         'email' => 'patient2@oldpeople.com',
@@ -25,6 +26,7 @@ return [
         'role' => UserRole::PATIENT,
         'age_range' => ['min' => 70, 'max' => 100],
         'is_approved' => true,
+        'family_code' => '2222',
     ],
     [
         'email' => 'patient3@oldpeople.com',
@@ -32,6 +34,7 @@ return [
         'role' => UserRole::PATIENT,
         'age_range' => ['min' => 70, 'max' => 100],
         'is_approved' => false,
+        'family_code' => '3333',
     ],
     [
         'email' => 'supervisor1@oldpeople.com',
