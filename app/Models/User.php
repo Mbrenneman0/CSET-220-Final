@@ -76,7 +76,7 @@ class User extends Authenticatable
     public const ROLE_ID = 'role_id';
     public const PHONE_NUMBER = 'phone_number';
     public const IS_APPROVED = 'is_approved';
-    public const DOB = 'dob';
+    public const DOB = 'DOB';
 
     protected $table = 'users';
 

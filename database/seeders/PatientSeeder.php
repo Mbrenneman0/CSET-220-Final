@@ -39,16 +39,17 @@ class PatientSeeder extends Seeder
                         User::IS_APPROVED => $user['is_approved'],
                     ]);
 
-                    $max_diff = max($createdUser->dob->age - Patient::MIN_ADMISSION_AGE, 0);
+                    $max_diff = max($createdUser->{User::DOB}->age - Patient::MIN_ADMISSION_AGE, 0);
                     $createdUser->patient()->create([
                         Patient::EMERGENCY_CONTACT=>fake()->name(),
                         Patient::EMERGENCY_PHONE=>fake()->unique()->numerify('##########'),
                         Patient::EMERGENCY_RELATION=>fake()->randomElement(EmergencyRelation::cases())->value,
                         Patient::ADMISSION_DATE=>fake()->dateTimeBetween("-{$max_diff} years", now()),
+                        Patient::FAMILY_CODE=>$user['family_code'],
                     ]);
                 }
         }
 
-        Patient::factory()->create(50);
+        Patient::factory()->count(50)->create();
     }
 }

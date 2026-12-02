@@ -62,6 +62,7 @@ class Patient extends Model
 
     protected $casts = [
         self::ADMISSION_DATE => 'date',
+        self::FAMILY_CODE => 'hashed',
     ];
 
     public function user()

@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         // Truncate all tables except the migrations table
         // Allows fresh data to be populated
         Schema::withoutForeignKeyConstraints(function() {
-            foreach(Schema::getTables() as $table) {
+            foreach(Schema::getTables(schema: DB::getDatabaseName()) as $table) {
                 if ($table['name'] !== 'migrations'){
                     DB::table($table['name'])->truncate();
                 }

@@ -19,14 +19,14 @@ class PatientFactory extends Factory
     {
         return [
             Patient::PATIENT_ID => User::factory()->withRole(UserRole::PATIENT),
-            Patient::FAMILY_CODE => $this->faker->unique()->randomNumber(),
-            Patient::EMERGENCY_CONTACT => $this->faker->word(),
+            Patient::FAMILY_CODE => fake()->unique()->numerify('####'),
+            Patient::EMERGENCY_CONTACT => fake()->name(),
             Patient::EMERGENCY_PHONE => fake()->unique()->numerify('##########'),
             Patient::EMERGENCY_RELATION => fake()->randomElement(EmergencyRelation::cases())->value,
             Patient::ADMISSION_DATE => function (array $attributes) {
                 $user = User::findOrFail($attributes[Patient::PATIENT_ID]);
 
-                $max_diff = max($user->dob->age - Patient::MIN_ADMISSION_AGE, 0);
+                $max_diff = max($user->{User::DOB}->age - Patient::MIN_ADMISSION_AGE, 0);
 
                 return fake()->dateTimeBetween("-{$max_diff} years", now());
             },

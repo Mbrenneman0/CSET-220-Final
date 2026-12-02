@@ -17,14 +17,17 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'role_id' => \App\Models\Role::factory(),
-            'first_name' => $this->faker->firstName(),
-            'last_name' => $this->faker->lastName(),
-            'email' => $this->faker->unique()->email(),
-            'phone_number' => $this->faker->unique()->phoneNumber(),
-            'password' => 'password',
-            'DOB' => $this->faker->date(),
-            'is_approved' => $this->faker->randomNumber(1),
+            User::ROLE_ID => fn () => Role::where(
+                Role::ROLE_NAME,
+                fake()->randomElement(UserRole::cases())->value
+            )->firstOrFail()->getKey(),
+            User::FIRST_NAME => fake()->firstName(),
+            User::LAST_NAME => fake()->lastName(),
+            User::EMAIL => fake()->unique()->email(),
+            User::PHONE_NUMBER => fake()->unique()->numerify('##########'),
+            User::PASSWORD => fake()->password(6, 12),
+            User::DOB => fake()->date(),
+            User::IS_APPROVED => fake()->boolean(),
         ];
     }
 
@@ -35,6 +38,13 @@ class UserFactory extends Factory
                 Role::ROLE_NAME,
                 $role->value
             )->firstOrFail()->getKey(),
+        ]);
+    }
+
+    public function withAgeRange(int $min, int $max): static
+    {
+        return $this->state([
+            User::DOB => fake()->dateTimeBetween("-{$max} years", "-{$min} years"),
         ]);
     }
 }
