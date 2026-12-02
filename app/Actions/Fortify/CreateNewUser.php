@@ -38,6 +38,8 @@ class CreateNewUser implements CreatesNewUsers
 
         $user->save();
 
+        request()->session()->flash('success', 'Account created successfully!');
+
         return $user;
     }
 }

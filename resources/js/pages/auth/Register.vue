@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
@@ -11,7 +12,7 @@ import { login } from '@/routes/auth';
 import { store } from '@/routes/register';
 
 defineProps<{
-    passwordRules: string;
+    passwordRules?: string;
 }>();
 
 defineOptions({
@@ -34,19 +35,34 @@ defineOptions({
         class="flex flex-col gap-6"
     >
         <div class="grid gap-6">
+
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="first_name">First Name</Label>
                 <Input
-                    id="name"
+                    id="first_name"
                     type="text"
+                    name="first_name"
                     required
                     v-focus
                     :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
+                    autocomplete="given-name"
+                    placeholder="First name"
                 />
-                <InputError :message="errors.name" />
+                <InputError :message="errors.first_name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="last_name">Last Name</Label>
+                <Input
+                    id="last_name"
+                    type="text"
+                    name="last_name"
+                    required
+                    :tabindex="2"
+                    autocomplete="family-name"
+                    placeholder="Last name"
+                />
+                <InputError :message="errors.last_name" />
             </div>
 
             <div class="grid gap-2">
@@ -54,23 +70,49 @@ defineOptions({
                 <Input
                     id="email"
                     type="email"
-                    required
-                    :tabindex="2"
-                    autocomplete="email"
                     name="email"
+                    required
+                    :tabindex="3"
+                    autocomplete="email"
                     placeholder="email@example.com"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
+                <Label for="phone_number">Phone Number</Label>
+                <Input
+                    id="phone_number"
+                    type="tel"
+                    name="phone_number"
+                    required
+                    :tabindex="4"
+                    autocomplete="tel"
+                    placeholder="Phone number"
+                />
+                <InputError :message="errors.phone_number" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="DOB">Date of Birth</Label>
+                <Input
+                    id="DOB"
+                    type="date"
+                    name="DOB"
+                    required
+                    :tabindex="5"
+                />
+                <InputError :message="errors.DOB" />
+            </div>
+
+            <div class="grid gap-2">
                 <Label for="password">Password</Label>
                 <PasswordInput
                     id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
                     name="password"
+                    required
+                    :tabindex="6"
+                    autocomplete="new-password"
                     placeholder="Password"
                     :passwordrules="passwordRules"
                 />
@@ -81,10 +123,10 @@ defineOptions({
                 <Label for="password_confirmation">Confirm password</Label>
                 <PasswordInput
                     id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
                     name="password_confirmation"
+                    required
+                    :tabindex="7"
+                    autocomplete="new-password"
                     placeholder="Confirm password"
                     :passwordrules="passwordRules"
                 />
@@ -94,23 +136,24 @@ defineOptions({
             <Button
                 type="submit"
                 class="mt-2 w-full"
-                tabindex="5"
+                :tabindex="8"
                 :disabled="processing"
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
                 Create account
             </Button>
+
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
             Already have an account?
             <TextLink
                 :href="login()"
-                class="underline underline-offset-4"
-                :tabindex="6"
-                >Log in</TextLink
+                :tabindex="9"
             >
+                Log in
+            </TextLink>
         </div>
     </Form>
 </template>
