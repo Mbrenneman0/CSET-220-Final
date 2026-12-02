@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
+import { register } from '@/routes/auth';
 
 defineOptions({
     layout: {
@@ -93,7 +94,7 @@ defineProps<{
 
         <div class="text-center text-sm text-muted-foreground">
             Don't have an account?
-            <TextLink href="/register" :tabindex="5">Sign up</TextLink>
+            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
         </div>
     </Form>
 </template>
