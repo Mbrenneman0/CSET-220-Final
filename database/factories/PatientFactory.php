@@ -5,6 +5,7 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Enums\UserRole;
 use App\Enums\EmergencyRelation;
+use App\Models\Care_Group;
 use App\Models\Patient;
 use App\Models\User;
 
@@ -17,8 +18,14 @@ class PatientFactory extends Factory
      */
     public function definition(): array
     {
+        [$minAge, $maxAge] = [Patient::MIN_ADMISSION_AGE, 99];
         return [
-            Patient::PATIENT_ID => User::factory()->withRole(UserRole::PATIENT),
+            Patient::PATIENT_ID => User::factory()
+                ->withRole(UserRole::PATIENT)
+                ->withAgeRange($minAge, $maxAge)
+                ->state([
+                    User::IS_APPROVED => true,
+                ]),
             Patient::FAMILY_CODE => fake()->unique()->numerify('####'),
             Patient::EMERGENCY_CONTACT => fake()->name(),
             Patient::EMERGENCY_PHONE => fake()->unique()->numerify('##########'),
@@ -29,6 +36,19 @@ class PatientFactory extends Factory
                 $max_diff = max($user->{User::DOB}->age - Patient::MIN_ADMISSION_AGE, 0);
 
                 return fake()->dateTimeBetween("-{$max_diff} years", now());
+            },
+            Patient::GROUP_ID => function (array $attributes) {
+                $user = User::findOrFail($attributes[Patient::PATIENT_ID]);
+
+                if (!$user->{User::IS_APPROVED}) {
+                    return null;
+                }
+
+                return Care_Group::withCount('patients')
+                    ->orderBy('patients_count')
+                    ->orderBy(Care_Group::GROUP_ID)
+                    ->firstOrFail()
+                    ->getKey();
             },
         ];
     }

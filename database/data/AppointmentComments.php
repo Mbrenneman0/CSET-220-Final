@@ -1,0 +1,32 @@
+<?php
+
+return [
+    "Routine checkup. Patient insists they are perfectly fine.",
+    "Patient reports knee pain when predicting the weather.",
+    "Patient claims they are allergic to exercise.",
+    "Discuss medication side effects.",
+    "Follow-up regarding chronic back pain.",
+    "Patient pulled a muscle attempting to beat another resident at bingo.",
+    "Annual physical examination.",
+    "Patient demonstrates symptoms of selective hearing loss.",
+    "Evaluate recurring headaches following family visits.",
+    "Patient suspects their roommate is stealing their socks.",
+    "Follow-up regarding questionable dietary decisions.",
+    "Reconsider medications.",
+    "Patient requests medical exemption from group activities.",
+    "Evaluate persistent joint stiffness.",
+    "Patient insists their arthritis is caused by the Wi-Fi.",
+    "Follow-up after unauthorized wheelchair racing incident.",
+    "Patient claims to have been 39 years old for the past 42 years.",
+    "Discuss reducing daily caffeine consumption. Patient strongly objects.",
+    "Routine diabetes management appointment.",
+    "Patient reports heartburn after ignoring previous dietary advice.",
+    "Patient needs help finding their contacts on their Iphone",
+    "Patient keeps losing batteries to television remote.",
+    "Routine cardiovascular examination.",
+    "Patient requests stronger medication for dealing with their roommate.",
+    "Patient wants confirmation that chocolate is good for the heart.",
+    "Patient reports no complaints, which staff find suspicious.",
+    "Patient is doing remarkably well despite refusing to follow half of the recommendations.",
+    "Patient spent all of their money on QVC buying trinkets for grandchildren."
+];
