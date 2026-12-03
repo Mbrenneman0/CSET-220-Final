@@ -1,6 +1,4 @@
 <script setup>
-import '../../css/components/patient_details.css';
-
 defineProps({
     patient: {
         type: Object,
