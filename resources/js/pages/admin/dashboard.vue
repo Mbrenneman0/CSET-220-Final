@@ -3,7 +3,13 @@
 
     import NavBar from '@/components/nav_bar.vue';
     import DataTable from '@/components/DataTable.vue';
+    import AppLayout from '@/layouts/AppLayout.vue';
+
     import '../../../css/pages/admin_dash.css'
+
+    defineOptions({
+        layout: AppLayout
+    });
 
     // Currently selected tab
     const activeTab = ref('cases');
@@ -23,6 +29,7 @@
     ],
 
     applicants: [
+        { key: 'role', label: 'Account Type' },
         { key: 'name', label: 'Applicant Name' },
         { key: 'phone', label: 'Phone Number' },
         { key: 'email', label: 'Email' },
@@ -31,8 +38,8 @@
 
     notes: [
         { key: 'name', label: 'Patient Name' },
-        { key: 'note', label: 'Note' },
-        { key: 'author', label: 'Author' },
+        { key: 'contact', label: 'Emergency Contact' },
+        { key: 'relation', label: 'Contact Relation' },
         { key: 'date', label: 'Date Added' }
     ]};
     
