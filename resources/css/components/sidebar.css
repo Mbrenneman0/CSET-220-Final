@@ -15,7 +15,7 @@ aside nav {
     gap: 12px;
 }
 
-aside a {
+aside * {
     text-decoration: none;
     color: #2c526b;
     padding: 10px;
