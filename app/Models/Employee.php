@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -47,6 +48,14 @@ class Employee extends Model
         return [
             self::SALARY => 'decimal:2',
         ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(
+            User::class,
+            self::EMPLOYEE_ID,
+            User::USER_ID);
     }
 
     public function doctorRosters(): HasMany
@@ -99,14 +108,6 @@ class Employee extends Model
         return $this->hasMany(
             Roster::class,
             Roster::CAREGIVER_4,
-            self::EMPLOYEE_ID
-        );
-    }
-    public function care_groups()
-    {
-        return $this->hasMany(
-            Care_Group::class,
-            Care_Group::CAREGIVER_ID,
             self::EMPLOYEE_ID
         );
     }

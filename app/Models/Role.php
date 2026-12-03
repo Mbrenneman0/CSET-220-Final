@@ -3,11 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Database\Factories\UserFactory;
-use App\Enums\UserRole;
-
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * @property int $role_id
@@ -25,8 +20,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  */
 class Role extends Model
 {
-    use HasFactory;
-
     /*
     COLUMN NAMES
         - for ensuring universal naming with autofill

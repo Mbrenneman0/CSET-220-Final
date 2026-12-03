@@ -30,22 +30,17 @@ class EmployeeSeeder extends Seeder
                 true)){            
                     $min_age = $user['age_range']['min'];
                     $max_age = $user['age_range']['max'];
-                    $createdUser = User::create([
-                        User::EMAIL => $user['email'],
-                        User::PASSWORD => $user['password'],
-                        User::ROLE_ID => Role::where(
-                            Role::ROLE_NAME,
-                            $role->value
-                        )->firstOrFail()->getKey(),
-                        User::FIRST_NAME => fake()->firstName(),
-                        User::LAST_NAME => fake()->lastName(),
-                        User::PHONE_NUMBER => fake()->unique()->numerify('##########'),
-                        User::DOB => fake()->dateTimeBetween("-{$max_age} years", "-{$min_age} years"),
-                        User::IS_APPROVED => $user['is_approved'],
-                    ]);
-                    $createdUser->employee()->create([
-                        Employee::SALARY => fake()->numberBetween(30000, 200000),
-                    ]);
+                    $createdUser = User::factory()
+                        ->withRole($role)
+                        ->withAgeRange($min_age, $max_age)   
+                        ->create([
+                            User::EMAIL => $user['email'],
+                            User::PASSWORD => $user['password'],
+                            User::IS_APPROVED => $user['is_approved'],
+                        ]);
+                    Employee::factory()
+                        ->for($createdUser, 'user')
+                        ->create();
                 }
         }
         Employee::factory()->count(3)->withRole(UserRole::SUPERVISOR)->create();

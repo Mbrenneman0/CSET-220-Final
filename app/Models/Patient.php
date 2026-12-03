@@ -3,14 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Database\Factories\UserFactory;
-
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $patient_id
- * @property int $family_code
+ * @property string $family_code
+ * @property int|null $group_id
  * @property string $emergency_contact
  * @property string $emergency_phone
  * @property string $emergency_relation
@@ -44,7 +44,8 @@ class Patient extends Model
     public const EMERGENCY_RELATION = 'emergency_relation';
     public const ADMISSION_DATE = 'admission_date';
     public const FAMILY_CODE = 'family_code';
-    public const MIN_ADMISSION_AGE = 60;
+    public const GROUP_ID = 'group_id';
+    public const MIN_ADMISSION_AGE = 65;
 
     protected $table = 'patients';
 
@@ -57,7 +58,8 @@ class Patient extends Model
         self::EMERGENCY_PHONE,
         self::EMERGENCY_RELATION,
         self::ADMISSION_DATE,
-        self::FAMILY_CODE
+        self::FAMILY_CODE,
+        self::GROUP_ID
     ];
 
     protected $casts = [
@@ -65,28 +67,33 @@ class Patient extends Model
         self::FAMILY_CODE => 'hashed',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, self::PATIENT_ID, User::USER_ID);
     }
 
-    public function payments()
+    public function payments(): HasMany
     {
         return $this->hasMany(Payment::class, Payment::PATIENT_ID, self::PATIENT_ID);
     }
 
-    public function appointments()
+    public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class, Appointment::PATIENT_ID, self::PATIENT_ID);
     }
 
-    public function prescriptions()
+    public function prescriptions(): HasMany
     {
         return $this->hasMany(Prescription::class, Prescription::PATIENT_ID, self::PATIENT_ID);
     }
 
-    public function care_activities()
+    public function care_activities(): HasMany
     {
         return $this->hasMany(Care_Activity::class, Care_Activity::PATIENT_ID, self::PATIENT_ID);
+    }
+
+    public function care_group(): BelongsTo
+    {
+        return $this->belongsTo(Care_Group::class, self::GROUP_ID, Care_Group::GROUP_ID);
     }
 }

@@ -44,7 +44,10 @@ class UserFactory extends Factory
     public function withAgeRange(int $min, int $max): static
     {
         return $this->state([
-            User::DOB => fake()->dateTimeBetween("-{$max} years", "-{$min} years"),
+            User::DOB => fn () => fake()->dateTimeBetween(
+                "-{$max} years",
+                "-{$min} years"
+            ),
         ]);
     }
 }

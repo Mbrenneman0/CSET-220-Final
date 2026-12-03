@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,8 +19,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        //redirect unauthenticated users to login page
-        $middleware->redirectGuestsTo(fn(Request $request) => route('auth.login'));
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'Please log in to access that page.',
+            ]);
+
+            return route('auth.login');
+        });
 
         $middleware->web(append: [
             HandleAppearance::class,

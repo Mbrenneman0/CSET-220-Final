@@ -37,9 +37,25 @@ test('users can logout', function () {
 
     $response = $this->actingAs($user)->post(route('logout'));
 
-    $response->assertRedirect(route('home'));
+    $response
+        ->assertRedirect(route('home'))
+        ->assertInertiaFlash('toast', [
+            'type' => 'success',
+            'message' => 'You have been logged out.',
+        ]);
 
     $this->assertGuest();
+});
+
+test('guests receive an error toast when accessing a protected page', function () {
+    $response = $this->get(route('dashboard'));
+
+    $response
+        ->assertRedirect(route('auth.login'))
+        ->assertInertiaFlash('toast', [
+            'type' => 'error',
+            'message' => 'Please log in to access that page.',
+        ]);
 });
 
 test('users are rate limited', function () {
