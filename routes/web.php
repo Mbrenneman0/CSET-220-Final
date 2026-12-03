@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Enums\UserRole;
 
 // homepage
-Route::inertia('/', 'Dashboard')->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
 
 // auth
