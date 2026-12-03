@@ -1,35 +1,39 @@
 <script setup>
-import { ref } from 'vue';
+import '../../css/components/nav_bar.css'
 
-// Stores the currently active button
-const activeButton = ref('cases');
+defineProps({
+    activeButton: {
+        type: String,
+        default: 'cases'
+    }
+});
 
-// Changes the active button
-function setActive(button) {
-    activeButton.value = button;
-}
+const emit = defineEmits(['change']);
 </script>
 
 <template>
     <div class="navBar">
 
         <button
+            type="button"
             :class="{ active: activeButton === 'cases' }"
-            @click="setActive('cases')"
+            @click="emit('change', 'cases')"
         >
             Active Cases
         </button>
 
         <button
+            type="button"
             :class="{ active: activeButton === 'applicants' }"
-            @click="setActive('applicants')"
+            @click="emit('change', 'applicants')"
         >
             Applicants
         </button>
 
         <button
+            type="button"
             :class="{ active: activeButton === 'notes' }"
-            @click="setActive('notes')"
+            @click="emit('change', 'notes')"
         >
             Client Notes
         </button>
