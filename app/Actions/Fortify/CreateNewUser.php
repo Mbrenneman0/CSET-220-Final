@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
+use Inertia\Inertia;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -23,7 +24,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        $user = new User();
+        $user = new User;
 
         $user->first_name = $input['first_name'];
         $user->last_name = $input['last_name'];
@@ -38,7 +39,10 @@ class CreateNewUser implements CreatesNewUsers
 
         $user->save();
 
-        request()->session()->flash('success', 'Account created successfully!');
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Account created successfully!',
+        ]);
 
         return $user;
     }

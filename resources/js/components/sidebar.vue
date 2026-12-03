@@ -10,6 +10,11 @@
             <a href="#">Schedules</a>
             <a href="#">Payments</a>
             <a href="#">Reports</a>
+
+            <form action="/logout" method="POST">
+                
+                <button type="submit" variant="destructive">Logout</button>
+            </form>
         </nav>
     </aside>
 </template>
