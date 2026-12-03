@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $patient_id
- * @property int $family_code
+ * @property string $family_code
  * @property int|null $group_id
  * @property string $emergency_contact
  * @property string $emergency_phone
@@ -94,6 +94,6 @@ class Patient extends Model
 
     public function care_group(): BelongsTo
     {
-        return $this->belongsTo('care__groups', self::GROUP_ID, Care_Group::GROUP_ID);
+        return $this->belongsTo(Care_Group::class, self::GROUP_ID, Care_Group::GROUP_ID);
     }
 }

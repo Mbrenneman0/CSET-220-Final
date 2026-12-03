@@ -55,7 +55,7 @@ class Employee extends Model
         return $this->belongsTo(
             User::class,
             self::EMPLOYEE_ID,
-            USER::USER_ID);
+            User::USER_ID);
     }
 
     public function doctorRosters(): HasMany

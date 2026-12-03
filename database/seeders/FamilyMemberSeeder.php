@@ -22,7 +22,7 @@ class FamilyMemberSeeder extends Seeder
                     $min_age = $user['age_range']['min'];
                     $max_age = $user['age_range']['max'];
                     User::factory()
-                        ->withRole(UserRole::PATIENT)
+                        ->withRole(UserRole::FAMILY_MEMBER)
                         ->withAgeRange($min_age, $max_age)
                         ->create([
                             User::EMAIL => $user['email'],
@@ -32,6 +32,6 @@ class FamilyMemberSeeder extends Seeder
             }
         }
 
-        User::factory()->count(10)->withAgeRange(20, 60)->create();
+        User::factory()->count(10)->withRole(UserRole::FAMILY_MEMBER)->withAgeRange(20, 60)->create();
     }
 }
