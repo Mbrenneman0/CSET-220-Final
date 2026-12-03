@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
@@ -9,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
+import { register } from '@/routes/auth';
 
 defineOptions({
     layout: {
@@ -58,9 +60,7 @@ defineProps<{
             </div>
 
             <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
-                </div>
+                <Label for="password">Password</Label>
                 <PasswordInput
                     id="password"
                     name="password"
@@ -74,7 +74,12 @@ defineProps<{
 
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                    <Checkbox
+                        id="remember"
+                        name="remember"
+                        value="1"
+                        :tabindex="3"
+                    />
                     <span>Remember me</span>
                 </Label>
             </div>
@@ -93,7 +98,9 @@ defineProps<{
 
         <div class="text-center text-sm text-muted-foreground">
             Don't have an account?
-            <TextLink href="/register" :tabindex="5">Sign up</TextLink>
+            <TextLink :href="register()" :tabindex="5">
+                Sign up
+            </TextLink>
         </div>
     </Form>
 </template>
