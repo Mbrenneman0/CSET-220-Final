@@ -3,8 +3,8 @@
         <h2>Navigation</h2>
 
         <nav>
-            <a href="#">Dashboard</a>
-            <a href="#">Patients</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/admin/patients">Patients</a>
             <a href="#">Employees</a>
             <a href="#">Care Groups</a>
             <a href="#">Schedules</a>

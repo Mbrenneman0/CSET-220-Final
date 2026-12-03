@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Enums\UserRole;
 
 // homepage
-Route::inertia('/', 'Dashboard')->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
 
 // auth
@@ -20,7 +20,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
 // authenticated routes
 Route::middleware(['auth', 'verified'])->group(function () {
     // dashboard
-    Route::inertia('/dashboard', 'dashboard')
+    Route::inertia('/dashboard', 'Dashboard')
         ->name('dashboard')
         ->middleware('role:' .
             UserRole::ADMIN->value . ',' .
