@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Enums\UserRole;
+use App\Http\Controllers\DashboardController;
 
 // homepage
 Route::inertia('/', 'Welcome')->name('home');
@@ -22,19 +23,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
 // authenticated routes
 Route::middleware(['auth', 'verified'])->group(function () {
     // dashboard
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard', [
-            'role' => Auth::user()->role->value
-        ]);
-    })
-        ->name('dashboard')
-        ->middleware('role:' .
-            UserRole::ADMIN->value . ',' .
-            UserRole::CAREGIVER->value . ',' .
-            UserRole::DOCTOR->value . ',' .
-            UserRole::FAMILY_MEMBER->value . ',' .
-            UserRole::PATIENT->value . ',' .
-            UserRole::SUPERVISOR->value);
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 
     // admin
