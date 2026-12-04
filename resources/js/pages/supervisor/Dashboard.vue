@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-import NavBar from '@/components/nav_bar.vue';
+import NavBar from '@/components/NavBar.vue';
 import DataTable from '@/components/DataTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 

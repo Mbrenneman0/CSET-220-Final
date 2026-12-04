@@ -1,7 +1,7 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
@@ -13,10 +13,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'Welcome' || name === 'welcome':
                 return null;
-            // case name === 'auth/Login':
-            //     return AppLayout;
-            // case name.startsWith('auth/'):
-            //     return AppLayout;
+            case name.startsWith('auth/'):
+                return AuthCardLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

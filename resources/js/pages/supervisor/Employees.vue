@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-import iDataTable from '@/components/iDataTable.vue';
+import iDataTable from '@/components/IDataTable.vue';
 
 import '../../../css/pages/admin_dash.css';
 
@@ -55,7 +55,6 @@ function closeEmployee() {
             name="search"
             placeholder="Search employees"
         />
-
         <iDataTable
             :columns="columns"
             :rows="filteredEmployees"

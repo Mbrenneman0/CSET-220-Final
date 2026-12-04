@@ -1,7 +1,7 @@
 <script setup>
-    import Header from '../components/header.vue';
-    import Sidebar from '../components/sidebar.vue';
-    import Footer from '../components/footer.vue';
+    import Header from '../components/Header.vue';
+    import Sidebar from '../components/Sidebar.vue';
+    import Footer from '../components/Footer.vue';
 
     import { Toaster } from 'vue-sonner';
     import 'vue-sonner/style.css';
