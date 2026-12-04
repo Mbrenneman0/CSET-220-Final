@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereFamilyCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient wherePatientId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient whereUpdatedAt($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Prescription> $prescriptions
  * @mixin \Eloquent
  */
 class Patient extends Model
@@ -46,6 +47,9 @@ class Patient extends Model
     public const FAMILY_CODE = 'family_code';
     public const GROUP_ID = 'group_id';
     public const MIN_ADMISSION_AGE = 65;
+    public const DAILY_RATE = 10;
+    public const APPOINTMENT_COST = 50;
+    public const MEDICATION_COST = 5;
 
     protected $table = 'patients';
 
@@ -96,4 +100,35 @@ class Patient extends Model
     {
         return $this->belongsTo(Care_Group::class, self::GROUP_ID, Care_Group::GROUP_ID);
     }
+
+    public function daysAdmitted(): int
+    {
+        return (int) $this->{self::ADMISSION_DATE}->diffInDays(today()) + 1;
+    }
+
+    public function totalBill(): int
+    {
+        $total = 0;
+        foreach($this->prescriptions as $presciption)
+            {
+                $total += (int)(self::MEDICATION_COST * $presciption->durationInMonths() * $presciption->number_of_meds());
+            }
+        $total += self::DAILY_RATE * $this->daysAdmitted();
+        $total += self::APPOINTMENT_COST * $this->appointments()->where(Appointment::COMPLETED, true)->count();
+        return $total;
+    }
+
+    public function totalPaid(): float
+    {
+        return (float) $this->payments()->sum(Payment::PAYMENT_AMOUNT);
+    }
+
+    public function outstandingBalance(): float
+    {
+        return round(
+            $this->totalBill() - $this->totalPaid(),
+            2
+        );
+    }
+
 }
