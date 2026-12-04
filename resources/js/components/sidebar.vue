@@ -1,5 +1,18 @@
 <script setup>
     import { Link } from '@inertiajs/vue3';
+
+    import { usePage } from '@inertiajs/vue3';
+
+    const page = usePage();
+
+    const role = page.props.auth.user.role.role_name;
+
+    const patients = role+'/patients';
+    const employees = role+'/employees';
+    const caregroup = role+'/patients';
+    const roster = role+'/roster';
+    const payments = role+'/payments';
+    const reports = role+'/reports';
 </script>
 
 <template>
@@ -8,12 +21,12 @@
 
         <nav>
             <Link href="/dashboard">Dashboard</Link>
-            <Link href="/admin/patients">Patients</Link>
-            <Link href="/admin/employees">Employees</Link>
+            <Link :href="patients">Patients</Link>
+            <Link v-if="['admin', 'supervisor'].includes(role)" :href="employees">Employees</Link>
             <Link href="#">Care Groups</Link>
-            <Link href="/admin/roster">Schedules</Link>
-            <Link href="/admin/payments">Payments</Link>
-            <Link href="/admin/reports">Reports</Link>
+            <Link :href="roster">Schedules</Link>
+            <Link v-if="['admin'].includes(role)" :href="payments">Payments</Link>
+            <Link v-if="['admin', 'supervisor'].includes(role)" :href="reports">Reports</Link>
 
             <form action="/logout" method="POST">
 
