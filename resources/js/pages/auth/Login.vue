@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-import AuthLayout from '@/layouts/AuthLayout.vue';
+import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
 
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
@@ -14,7 +14,10 @@ import { store } from '@/routes/login';
 import { register } from '@/routes/auth';
 
 defineOptions({
-    layout: AuthLayout,
+    layout: {
+        title: 'Create an account',
+        description: 'Enter your details below to create your account',
+    },
 });
 
 defineProps<{

@@ -1,10 +1,10 @@
 <script setup>
-    import AdminDash from '../pages/admin/dashboard.vue';
-    import SupervisorDash from '../pages/supervisor/dashboard.vue';
-    import DoctorDash from '../pages/doctor/dashboard.vue';
-    import PatientDash from '../pages/patient/dashboard.vue';
-    import FamilyDash from '../pages/family/dashboard.vue';
-    import CaregiverDash from '../pages/caregiver/dashboard.vue';
+    import AdminDash from '../pages/admin/Dashboard.vue';
+    import SupervisorDash from '../pages/supervisor/Dashboard.vue';
+    import DoctorDash from '../pages/doctor/Dashboard.vue';
+    import PatientDash from '../pages/patient/Dashboard.vue';
+    import FamilyDash from '../pages/family/Dashboard.vue';
+    import CaregiverDash from '../pages/caregiver/Dashboard.vue';
 
     import { usePage } from '@inertiajs/vue3';
 

@@ -10,7 +10,7 @@ class AdminController extends Controller
 {
     public function Dashboard()
     {
-        return Inertia::render('admin/dashboard');
+        return Inertia::render('admin/Dashboard');
     }
 
     public function ViewEmployees()

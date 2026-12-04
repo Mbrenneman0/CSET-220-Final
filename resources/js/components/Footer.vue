@@ -1,5 +1,5 @@
 <template>
     <footer>
-        <p>Healthcare Management System &copy; 2026</p>
+        <p>OldPeople.Com &copy; 2026</p>
     </footer>
 </template>
