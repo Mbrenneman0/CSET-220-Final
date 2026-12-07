@@ -41,7 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/registration-approval', 'admin/Registration-Approvals')->name('registration-approval');
             Route::inertia('/reports', 'admin/Reports')->name('reports');
             Route::inertia('/roles', 'admin/Roles')->name('roles');
-            Route::inertia('roster', 'admin/Roster')->name('roster');
+            Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
 
 
@@ -53,6 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/appointments', 'doctor/Appointments')->name('appointments');
             Route::inertia('/new-prescription', 'doctor/New-Prescription')->name('new-prescription');
             Route::inertia('/patient-prescriptions', 'doctor/Patient-Prescriptions')->name('patient-prescriptions');
+            Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
 
     // supervisor
@@ -64,7 +65,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/patients', 'supervisor/Patients')->name('patients');
             Route::inertia('/registration-approval', 'supervisor/Registration-Approvals')->name('registration-approval');
             Route::inertia('/reports', 'supervisor/Reports')->name('reports');
-            Route::inertia('/roster', 'supervisor/Roster')->name('roster');
+            Route::inertia('/roster', 'shared/Roster')->name('roster');
+        });
+
+    // caregiver
+    Route::prefix('caregiver')
+        ->name('cargiver.')
+        ->middleware('role:' . UserRole::CAREGIVER->value)
+        ->group(function () {
+            Route::inertia('/roster', 'shared/Roster')->name('roster');
+        });
+
+    // patient
+    Route::prefix('patient')
+        ->name('patient.')
+        ->middleware('role:' . UserRole::PATIENT->value)
+        ->group(function () {
+            Route::inertia('/roster', 'shared/Roster')->name('roster');
+        });
+
+    // family
+    Route::prefix('family')
+        ->name('family.')
+        ->middleware('role:' . UserRole::FAMILY_MEMBER->value)
+        ->group(function () {
+            Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
 
     // shared pages
