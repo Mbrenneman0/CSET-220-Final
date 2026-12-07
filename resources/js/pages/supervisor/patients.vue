@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import iDataTable from '@/components/iDataTable.vue';
 import PatientDetails from '../shared/patient-details.vue';
 
-import '../../../css/pages/admin_dash.css';
+import '../../../css/pages/dashboard.css';
 
 const props = defineProps({
     patients: {

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 
 import DataTable from '@/components/DataTable.vue';
 
-import '../../../css/pages/admin_dash.css';
+import '../../../css/pages/dashboard.css';
 
 const props = defineProps({
     rosters: {

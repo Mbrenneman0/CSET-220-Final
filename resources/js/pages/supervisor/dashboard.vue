@@ -5,7 +5,7 @@ import NavBar from '@/components/nav_bar.vue';
 import DataTable from '@/components/DataTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 
-import '../../../css/pages/admin_dash.css';
+import '../../../css/pages/dashboard.css';
 
 defineOptions({
     layout: AppLayout,

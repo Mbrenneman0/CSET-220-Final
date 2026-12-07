@@ -52,7 +52,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/registration-approval', 'admin/registration-approval')->name('registration-approval');
             Route::inertia('/reports', 'admin/reports')->name('reports');
             Route::inertia('/roles', 'admin/roles')->name('roles');
-            Route::inertia('roster', 'admin/roster')->name('roster');
+            Route::inertia('roster', 'shared/roster')->name('roster');
         });
 
 
@@ -64,6 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/appointments', 'doctor/appointments')->name('appointments');
             Route::inertia('/new-prescription', 'doctor/new-prescription')->name('new-prescription');
             Route::inertia('/patient-prescriptions', 'doctor/patient-prescriptions')->name('patient-prescriptions');
+            Route::inertia('roster', 'shared/roster')->name('roster');
         });
 
     // supervisor
@@ -75,7 +76,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/patients', 'supervisor/patients')->name('patients');
             Route::inertia('/registration-approval', 'supervisor/registration-approval')->name('registration-approval');
             Route::inertia('/reports', 'supervisor/reports')->name('reports');
-            Route::inertia('/roster', 'supervisor/roster')->name('roster');
+            Route::inertia('/roster', 'shared/roster')->name('roster');
         });
 
     // shared pages
