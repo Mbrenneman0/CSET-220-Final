@@ -46,6 +46,7 @@ class CreateNewUser implements CreatesNewUsers
         $user->phone_number = $input['phone_number'];
         $user->DOB = $input['DOB'];
         $user->password = $input['password'];
+        $user->is_approved = null; // Set to null for pending approval
 
         // Assign the role server-side
         $patientRole = Role::where('role_name', 'Patient')->firstOrFail();
