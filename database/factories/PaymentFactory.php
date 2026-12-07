@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Carbon\CarbonInterface;
 use App\Models\Payment;
 
 class PaymentFactory extends Factory
@@ -15,9 +16,26 @@ class PaymentFactory extends Factory
     public function definition(): array
     {
         return [
-            'patient_id' => \App\Models\Patient::factory(),
-            'payment_amount' => $this->faker->randomFloat(2),
-            'date' => $this->faker->date(),
+            Payment::PATIENT_ID => \App\Models\Patient::factory(),
+            Payment::PAYMENT_AMOUNT => $this->faker->randomFloat(2),
+            Payment::DATE => $this->faker->date(),
         ];
+    }
+
+    public function withAmount(float $amount): static
+    {
+        return $this->state([
+            Payment::PAYMENT_AMOUNT => $amount,
+        ]);
+    }
+
+    public function withDateRange(CarbonInterface $min, CarbonInterface $latest): static
+    {
+        return $this->state(fn () => [
+            Payment::DATE => fake()->dateTimeBetween(
+                $min->toDateTimeString(),
+                $latest->toDateTimeString()
+            )->format('Y-m-d'),
+        ]);
     }
 }
