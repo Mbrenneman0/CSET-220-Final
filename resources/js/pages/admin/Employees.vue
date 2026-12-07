@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-import iDataTable from '@/components/iDataTable.vue';
+import iDataTable from '@/components/IDataTable.vue';
 
 import '../../../css/pages/dashboard.css';
 

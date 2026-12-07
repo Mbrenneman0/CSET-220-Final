@@ -1,6 +1,6 @@
 <template>
     <header>
-        <h1>Healthcare Services</h1>
+        <h1>OldPeople.Com</h1>
 
         <div class="hOptions">
             <button>Settings</button>
@@ -8,4 +8,4 @@
             <button>Profile</button>
         </div>
     </header>
-</template> 
+</template>

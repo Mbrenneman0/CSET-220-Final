@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-import iDataTable from '@/components/iDataTable.vue';
-import PatientDetails from '../shared/patient-details.vue';
+import iDataTable from '@/components/IDataTable.vue';
+import PatientDetails from '../shared/Patient-Details.vue';
 
 import '../../../css/pages/dashboard.css';
 
