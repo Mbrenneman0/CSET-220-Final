@@ -29,10 +29,11 @@ import '../../css/pages/welcome.css';
 
         <main class="welcome-main">
             <section class="welcome-card">
-                <h2>Care that keeps everyone connected.</h2>
+                <h2>Care that probably won't help anyone...</h2>
                 <p>
-                    A shared place for patients, families, caregivers, and
-                    healthcare teams to stay informed and coordinate care.
+                    A place for patient data to definitely not get stolen and
+                    sold to the highest bidder...and for patients to definitely
+                    not be sold on the black market...
                 </p>
 
                 <div class="welcome-actions">
