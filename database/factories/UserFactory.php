@@ -16,14 +16,24 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $firstName = fake()->firstName();
+        $lastName = fake()->lastName();
+
+        $baseEmail = strtolower(substr($firstName, 0, 1) . $lastName);
+        $baseEmail = preg_replace('/[^a-z0-9]/', '', $baseEmail);
+        static $emailCounts = [];
+        $count = $emailCounts[$baseEmail] ?? 0;
+        $emailCounts[$baseEmail] = $count + 1;
+        $email = $baseEmail . ($count ?: '') . '@oldpeople.com';
+        
         return [
             User::ROLE_ID => fn () => Role::where(
                 Role::ROLE_NAME,
                 fake()->randomElement(UserRole::cases())->value
             )->firstOrFail()->getKey(),
-            User::FIRST_NAME => fake()->firstName(),
-            User::LAST_NAME => fake()->lastName(),
-            User::EMAIL => fake()->unique()->email(),
+            User::FIRST_NAME => $firstName,
+            User::LAST_NAME => $lastName,
+            User::EMAIL => $email,
             User::PHONE_NUMBER => fake()->unique()->numerify('##########'),
             User::PASSWORD => fake()->password(6, 12),
             User::DOB => fake()->date(),

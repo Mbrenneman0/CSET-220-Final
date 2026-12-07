@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             CareGroupSeeder::class,
             UserSeeder::class,
             MedicationSeeder::class,
+            PaymentSeeder::class,
         ]);
     }
 }
