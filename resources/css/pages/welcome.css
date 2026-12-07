@@ -1,0 +1,94 @@
+.welcome {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    color: #233b4d;
+    background: linear-gradient(145deg, #f3f8f6, #edf3f7);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.welcome-card {
+    width: min(100%, 430px);
+    padding: clamp(2rem, 7vw, 3rem);
+    border: 1px solid #e1eae7;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 1.5rem 4rem rgb(35 59 77 / 10%);
+    text-align: center;
+}
+
+.brand-mark {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 auto 1.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 0.9rem;
+    color: #fff;
+    background: #347b69;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.welcome-card h1 {
+    font-size: clamp(1.8rem, 6vw, 2.25rem);
+    letter-spacing: -0.035em;
+}
+
+.welcome-card p {
+    margin-top: 0.65rem;
+    color: #607586;
+    line-height: 1.6;
+}
+
+.welcome nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+}
+
+.entry-link {
+    min-height: 2.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid #347b69;
+    border-radius: 0.65rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.primary-link {
+    color: #fff;
+    background: #347b69;
+}
+
+.primary-link:hover {
+    border-color: #286655;
+    background: #286655;
+}
+
+.secondary-link {
+    color: #286655;
+    background: #fff;
+}
+
+.secondary-link:hover {
+    background: #eef6f2;
+}
+
+.entry-link:focus-visible {
+    outline: 3px solid #88b9a9;
+    outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+    .welcome nav {
+        flex-direction: column;
+    }
+}

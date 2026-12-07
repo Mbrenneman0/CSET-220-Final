@@ -3,6 +3,8 @@ import { Head, Link } from '@inertiajs/vue3';
 import Footer from '@/components/Footer.vue';
 import { dashboard, logout } from '@/routes';
 import { login, register } from '@/routes/auth';
+
+import '../../css/pages/welcome.css';
 </script>
 
 <template>

@@ -4,7 +4,7 @@
     import iDataTable from '@/components/IDataTable.vue';
     import PatientDetails from '../shared/Patient-Details.vue';
 
-    import '../../../css/pages/admin_dash.css'
+    import '../../../css/pages/dashboard.css'
 
     const columns = [
         { key: 'name', label: 'Patient Name' },

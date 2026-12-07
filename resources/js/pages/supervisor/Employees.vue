@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 
 import iDataTable from '@/components/IDataTable.vue';
 
-import '../../../css/pages/admin_dash.css';
+import '../../../css/pages/dashboard.css';
 
 const props = defineProps({
     employees: {
