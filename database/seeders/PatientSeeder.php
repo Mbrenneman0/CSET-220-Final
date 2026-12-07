@@ -20,7 +20,11 @@ class PatientSeeder extends Seeder
     {
         $users = require database_path('data/DefaultUsers.php');
 
-        foreach($users as $user){
+        $patients = Patient::whereHas('user', function ($query) {
+            $query->where(User::IS_APPROVED, true);
+        })->get();
+
+        foreach ($patients as $patient) {
             $role = $user['role'];
             if ($role === UserRole::PATIENT){            
                     $min_age = $user['age_range']['min'];

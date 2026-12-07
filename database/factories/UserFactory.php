@@ -37,7 +37,11 @@ class UserFactory extends Factory
             User::PHONE_NUMBER => fake()->unique()->numerify('##########'),
             User::PASSWORD => fake()->password(6, 12),
             User::DOB => fake()->date(),
-            User::IS_APPROVED => fake()->boolean(),
+            User::IS_APPROVED => fake()->randomElement([
+                true,
+                false,
+                null,
+            ]),
         ];
     }
 
@@ -58,6 +62,13 @@ class UserFactory extends Factory
                 "-{$max} years",
                 "-{$min} years"
             ),
+        ]);
+    }
+
+    public function withApprovalStatus(?bool $status): static
+    {
+        return $this->state([
+            User::IS_APPROVED => $status,
         ]);
     }
 }
