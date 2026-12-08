@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\Role;
 use App\Models\User;
 use Laravel\Fortify\Features;

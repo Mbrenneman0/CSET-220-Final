@@ -1,14 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-use Inertia\Inertia;
 use App\Enums\UserRole;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SupervisorController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 // homepage
 Route::inertia('/', 'Welcome')->name('home');
-
 
 // auth
 Route::prefix('auth')->name('auth.')->group(function () {
@@ -18,18 +19,15 @@ Route::prefix('auth')->name('auth.')->group(function () {
 });
 
 
-
-
 // authenticated routes
 Route::middleware(['auth', 'verified'])->group(function () {
     // dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-
     // admin
     Route::prefix('admin')
         ->name('admin.')
-        ->middleware('role:' . UserRole::ADMIN->value)
+        ->middleware('role:'.UserRole::ADMIN->value)
         ->group(function () {
             Route::inertia('/doctor-appointments', 'admin/Doctor-Appointments')->name('doctor-appointments');
             Route::inertia('/employee-salary', 'admin/employee-salary')->name('employee-salary');
@@ -38,17 +36,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
             Route::inertia('/patients', 'admin/Patients')->name('patients');
             Route::inertia('/payments', 'admin/Payments')->name('payments');
-            Route::inertia('/registration-approval', 'admin/Registration-Approvals')->name('registration-approval');
+            Route::inertia('/registration-approval', 'admin/registration-approvals')->name('registration-approval');
             Route::inertia('/reports', 'admin/Reports')->name('reports');
             Route::inertia('/roles', 'admin/Roles')->name('roles');
             Route::inertia('/roster', 'shared/Roster')->name('roster');
-        });
 
+            Route::post('/accounts/{user}/approve', [AdminController::class, 'ApproveAccount'])
+                ->name('accounts.approve');
+
+            Route::post('/accounts/{user}/reject', [AdminController::class, 'RejectAccount'])
+                ->name('accounts.reject');
+        });
 
     // doctor
     Route::prefix('doctor')
         ->name('doctor.')
-        ->middleware('role:' . UserRole::DOCTOR->value)
+        ->middleware('role:'.UserRole::DOCTOR->value)
         ->group(function () {
             Route::inertia('/appointments', 'doctor/Appointments')->name('appointments');
             Route::inertia('/new-prescription', 'doctor/New-Prescription')->name('new-prescription');
@@ -59,19 +62,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // supervisor
     Route::prefix('supervisor')
         ->name('supervisor.')
-        ->middleware('role:' . UserRole::SUPERVISOR->value)
+        ->middleware('role:'.UserRole::SUPERVISOR->value)
         ->group(function () {
             Route::inertia('/employees', 'supervisor/Employees')->name('employees');
             Route::inertia('/patients', 'supervisor/Patients')->name('patients');
             Route::inertia('/registration-approval', 'supervisor/Registration-Approvals')->name('registration-approval');
             Route::inertia('/reports', 'supervisor/Reports')->name('reports');
             Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])
+                ->name('accounts.approve');
+
+            Route::post('/accounts/{user}/reject', [SupervisorController::class, 'RejectAccount'])
+                ->name('accounts.reject');
         });
 
     // caregiver
     Route::prefix('caregiver')
         ->name('cargiver.')
-        ->middleware('role:' . UserRole::CAREGIVER->value)
+        ->middleware('role:'.UserRole::CAREGIVER->value)
         ->group(function () {
             Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
@@ -79,7 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // patient
     Route::prefix('patient')
         ->name('patient.')
-        ->middleware('role:' . UserRole::PATIENT->value)
+        ->middleware('role:'.UserRole::PATIENT->value)
         ->group(function () {
             Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
@@ -87,7 +95,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // family
     Route::prefix('family')
         ->name('family.')
-        ->middleware('role:' . UserRole::FAMILY_MEMBER->value)
+        ->middleware('role:'.UserRole::FAMILY_MEMBER->value)
         ->group(function () {
             Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
@@ -95,11 +103,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // shared pages
     Route::prefix('shared')
         ->name('shared.')
-        ->middleware('role:' .
-            UserRole::ADMIN->value . ',' .
-            UserRole::CAREGIVER->value . ',' .
-            UserRole::DOCTOR->value . ',' .
-            UserRole::PATIENT->value . ',' .
+        ->middleware('role:'.
+            UserRole::ADMIN->value.','.
+            UserRole::CAREGIVER->value.','.
+            UserRole::DOCTOR->value.','.
+            UserRole::PATIENT->value.','.
             UserRole::SUPERVISOR->value)
         ->group(function () {
             Route::inertia('/patient-details', 'shared/Patient-Details')->name('patient-details');
@@ -108,4 +116,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // settings
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';
