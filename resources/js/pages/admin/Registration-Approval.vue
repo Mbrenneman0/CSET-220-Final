@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 
 import DataTable from '@/components/DataTable.vue';
+import { approve, reject } from '@/routes/admin/accounts';
 
 import '../../../css/pages/dashboard.css';
 
@@ -15,6 +17,15 @@ const props = defineProps({
 const pendingSearch = ref('');
 const approvedSearch = ref('');
 const rejectedSearch = ref('');
+
+const pendingColumns = [
+    { key: 'name', label: 'Applicant' },
+    { key: 'role', label: 'Role' },
+    { key: 'email', label: 'Email' },
+    { key: 'phone', label: 'Phone Number' },
+    { key: 'date', label: 'Application Date' },
+    { key: 'actions', label: 'Actions', sortable: false }
+];
 
 const columns = [
     { key: 'name', label: 'Applicant' },
@@ -56,6 +67,18 @@ const rejectedApplicants = computed(() =>
     filterApplicants(false, rejectedSearch.value),
 );
 
+const approveApplicant = (applicant) => {
+    router.post(approve.url(applicant.id), {}, {
+        preserveScroll: true,
+    });
+};
+
+const rejectApplicant = (applicant) => {
+    router.post(reject.url(applicant.id), {}, {
+        preserveScroll: true,
+    });
+};
+
 
 </script>
 
@@ -71,7 +94,23 @@ const rejectedApplicants = computed(() =>
                 name="search"
                 placeholder="Search applicants"
             />
-            <DataTable :columns="columns" :rows="filteredApplicants" />
+            <DataTable :columns="pendingColumns" :rows="filteredApplicants">
+                <template #cell-actions="{ row }">
+                    <button
+                        type="button"
+                        @click="approveApplicant(row)"
+                    >
+                        Approve
+                    </button>
+
+                    <button
+                        type="button"
+                        @click="rejectApplicant(row)"
+                    >
+                        Reject
+                    </button>
+                </template>
+            </DataTable>
         </div>
     </div>
 
