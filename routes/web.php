@@ -6,7 +6,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // homepage
 Route::inertia('/', 'Welcome')->name('home');
@@ -17,7 +16,6 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::inertia('/register', 'auth/Register')->name('register');
     Route::inertia('/employee-register', 'auth/Employee-Register')->name('employee-register');
 });
-
 
 // authenticated routes
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -30,13 +28,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('role:'.UserRole::ADMIN->value)
         ->group(function () {
             Route::inertia('/doctor-appointments', 'admin/Doctor-Appointments')->name('doctor-appointments');
-            Route::inertia('/employee-salary', 'admin/employee-salary')->name('employee-salary');
+            Route::inertia('/employee-salary', 'admin/Employee-Salary')->name('employee-salary');
             Route::inertia('/employees', 'admin/Employees')->name('employees');
             Route::inertia('/new-roster', 'admin/New-Roster')->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
             Route::inertia('/patients', 'admin/Patients')->name('patients');
             Route::inertia('/payments', 'admin/Payments')->name('payments');
-            Route::inertia('/registration-approval', 'admin/registration-approvals')->name('registration-approval');
+            Route::get('/registration-approval', [AdminController::class, 'RegistrationApprovals'])
+                ->name('registration-approval');
             Route::inertia('/reports', 'admin/Reports')->name('reports');
             Route::inertia('/roles', 'admin/Roles')->name('roles');
             Route::inertia('/roster', 'shared/Roster')->name('roster');
@@ -66,7 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function () {
             Route::inertia('/employees', 'supervisor/Employees')->name('employees');
             Route::inertia('/patients', 'supervisor/Patients')->name('patients');
-            Route::inertia('/registration-approval', 'supervisor/Registration-Approvals')->name('registration-approval');
+            Route::inertia('/registration-approval', 'supervisor/Registration-Approval')->name('registration-approval');
             Route::inertia('/reports', 'supervisor/Reports')->name('reports');
             Route::inertia('/roster', 'shared/Roster')->name('roster');
             Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])

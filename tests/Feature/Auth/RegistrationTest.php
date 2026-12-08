@@ -15,20 +15,30 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users can register', function () {
+test('new users can register with a pending approval status', function () {
+    $role = Role::create(['role_name' => UserRole::PATIENT->value]);
+
     $response = $this->post(route('register.store'), [
-        'name' => 'Test User',
+        'first_name' => 'Test',
+        'last_name' => 'User',
         'email' => 'test@example.com',
+        'phone_number' => '5551234567',
+        'DOB' => '1990-01-01',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertDatabaseHas('users', [
+        'email' => 'test@example.com',
+        'role_id' => $role->getKey(),
+        'is_approved' => null,
+    ]);
 });
 
 test('duplicate registration emails are shown in an error toast', function () {
-    $role = Role::create(['role_name' => 'Patient']);
+    $role = Role::create(['role_name' => UserRole::PATIENT->value]);
 
     User::factory()->create([
         'role_id' => $role->getKey(),
