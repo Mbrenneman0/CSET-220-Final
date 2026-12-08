@@ -30,6 +30,14 @@ test('new users can register with a pending approval status', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+
+    // Attempt to access the dashboard
+    $dashboardResponse = $this->get(route('dashboard'));
+
+    $dashboardResponse->assertRedirect(route('auth.pending-approval'));
+
+    $this->assertGuest();
+
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'role_id' => $role->getKey(),

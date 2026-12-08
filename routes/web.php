@@ -15,17 +15,19 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::inertia('/login', 'auth/Login')->name('login');
     Route::inertia('/register', 'auth/Register')->name('register');
     Route::inertia('/employee-register', 'auth/Employee-Register')->name('employee-register');
+    Route::inertia('/pending-approval', 'auth/Pending-Approval')->name('pending-approval');
+    Route::inertia('/account-rejected', 'auth/Account-Rejected')->name('account-rejected');
 });
 
 // authenticated routes
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     // dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // admin
     Route::prefix('admin')
         ->name('admin.')
-        ->middleware('role:'.UserRole::ADMIN->value)
+        ->middleware('role:' . UserRole::ADMIN->value)
         ->group(function () {
             Route::inertia('/doctor-appointments', 'admin/Doctor-Appointments')->name('doctor-appointments');
             Route::inertia('/employee-salary', 'admin/Employee-Salary')->name('employee-salary');
@@ -50,7 +52,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // doctor
     Route::prefix('doctor')
         ->name('doctor.')
-        ->middleware('role:'.UserRole::DOCTOR->value)
+        ->middleware('role:' . UserRole::DOCTOR->value)
         ->group(function () {
             Route::inertia('/appointments', 'doctor/Appointments')->name('appointments');
             Route::inertia('/new-prescription', 'doctor/New-Prescription')->name('new-prescription');
@@ -61,7 +63,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // supervisor
     Route::prefix('supervisor')
         ->name('supervisor.')
-        ->middleware('role:'.UserRole::SUPERVISOR->value)
+        ->middleware('role:' . UserRole::SUPERVISOR->value)
         ->group(function () {
             Route::inertia('/employees', 'supervisor/Employees')->name('employees');
             Route::inertia('/patients', 'supervisor/Patients')->name('patients');
@@ -78,7 +80,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // caregiver
     Route::prefix('caregiver')
         ->name('cargiver.')
-        ->middleware('role:'.UserRole::CAREGIVER->value)
+        ->middleware('role:' . UserRole::CAREGIVER->value)
         ->group(function () {
             Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
@@ -86,7 +88,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // patient
     Route::prefix('patient')
         ->name('patient.')
-        ->middleware('role:'.UserRole::PATIENT->value)
+        ->middleware('role:' . UserRole::PATIENT->value)
         ->group(function () {
             Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
@@ -94,7 +96,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // family
     Route::prefix('family')
         ->name('family.')
-        ->middleware('role:'.UserRole::FAMILY_MEMBER->value)
+        ->middleware('role:' . UserRole::FAMILY_MEMBER->value)
         ->group(function () {
             Route::inertia('/roster', 'shared/Roster')->name('roster');
         });
@@ -102,11 +104,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // shared pages
     Route::prefix('shared')
         ->name('shared.')
-        ->middleware('role:'.
-            UserRole::ADMIN->value.','.
-            UserRole::CAREGIVER->value.','.
-            UserRole::DOCTOR->value.','.
-            UserRole::PATIENT->value.','.
+        ->middleware('role:' .
+            UserRole::ADMIN->value . ',' .
+            UserRole::CAREGIVER->value . ',' .
+            UserRole::DOCTOR->value . ',' .
+            UserRole::PATIENT->value . ',' .
             UserRole::SUPERVISOR->value)
         ->group(function () {
             Route::inertia('/patient-details', 'shared/Patient-Details')->name('patient-details');
@@ -115,4 +117,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // settings
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

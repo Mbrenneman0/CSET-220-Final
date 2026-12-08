@@ -23,6 +23,7 @@
             <Link :href="roster">Schedules</Link>
             <Link v-if="['admin'].includes(role)" :href="payments">Payments</Link>
             <Link v-if="['admin', 'supervisor'].includes(role)" :href="reports">Reports</Link>
+            <Link v-if="['admin', 'supervisor'].includes(role)" :href="registration-approval">Registration Approvals</Link>
 
             <form action="/logout" method="POST">
 

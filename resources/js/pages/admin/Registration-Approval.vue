@@ -12,7 +12,9 @@ const props = defineProps({
     },
 });
 
-const search = ref('');
+const pendingSearch = ref('');
+const approvedSearch = ref('');
+const rejectedSearch = ref('');
 
 const columns = [
     { key: 'name', label: 'Applicant' },
@@ -20,35 +22,84 @@ const columns = [
     { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone Number' },
     { key: 'date', label: 'Application Date' },
-    { key: 'status', label: 'Status' },
 ];
 
-const filteredApplicants = computed(() => {
-    const term = search.value.trim().toLowerCase();
+const filterApplicants = (targetStatus, searchTerm) => {
+    const term = searchTerm.trim().toLowerCase();
 
-    if (!term) {
-        return props.applicants;
-    }
+    return props.applicants.filter((applicant) => {
+        // 1. Check is_approved status
+        if (applicant.is_approved !== targetStatus) {
+            return false;
+        }
 
-    return props.applicants.filter((applicant) =>
-        Object.values(applicant).some((value) =>
+        // 2. If search box is empty, show all applicants in this status
+        if (!term) {
+            return true;
+        }
+
+        return Object.values(applicant).some((value) =>
             String(value ?? '').toLowerCase().includes(term),
-        ),
-    );
-});
+        );
+    });
+};
+
+const filteredApplicants = computed(() =>
+    filterApplicants(null, pendingSearch.value),
+);
+
+const approvedApplicants = computed(() =>
+    filterApplicants(true, approvedSearch.value),
+);
+
+const rejectedApplicants = computed(() =>
+    filterApplicants(false, rejectedSearch.value),
+);
+
+
 </script>
 
 <template>
+    <h1 class="page-title">Registration Approval</h1>
     <div>
+        <h2 class="table-title">Pending Applicants</h2>
         <div class="table-wrapper">
             <input
                 id="search"
-                v-model="search"
+                v-model="pendingSearch"
                 type="search"
                 name="search"
                 placeholder="Search applicants"
             />
             <DataTable :columns="columns" :rows="filteredApplicants" />
+        </div>
+    </div>
+
+    <div>
+        <h2 class="table-title">Approved Applicants</h2>
+        <div class="table-wrapper">
+            <input
+                id="search"
+                v-model="approvedSearch"
+                type="search"
+                name="search"
+                placeholder="Search applicants"
+            />
+            <DataTable :columns="columns" :rows="approvedApplicants" />
+        </div>
+    </div>
+
+    <div>
+        <h2 class="table-title">Rejected Applicants</h2>
+        <div class="table-wrapper">
+            <input
+                id="search"
+                v-model="rejectedSearch"
+                type="search"
+                name="search"
+                placeholder="Search applicants"
+            />
+            <DataTable :columns="columns" :rows="rejectedApplicants" />
         </div>
     </div>
 </template>
