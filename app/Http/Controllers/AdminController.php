@@ -17,17 +17,16 @@ class AdminController extends Controller
     {
         $applicants = User::query()
             ->with('role')
-            ->whereNull(User::IS_APPROVED)
             ->latest()
             ->get()
-            ->map(fn (User $user): array => [
+            ->map(fn(User $user): array => [
                 'id' => $user->getKey(),
                 'name' => "{$user->first_name} {$user->last_name}",
                 'role' => $user->role->role_name,
                 'email' => $user->email,
                 'phone' => $user->phone_number,
                 'date' => $user->created_at?->toDateString(),
-                'status' => 'Pending',
+                'is_approved' => $user->is_approved,
             ]);
 
         return Inertia::render('admin/Registration-Approval', [
