@@ -13,8 +13,8 @@ Route::inertia('/', 'Welcome')->name('home');
 
 // auth
 Route::prefix('auth')->name('auth.')->group(function () {
-    Route::inertia('/login', 'auth/Login')->name('login');
-    Route::inertia('/register', 'auth/Register')->name('register');
+    Route::get('/login', [UserController::class, 'Login'])->name('login');
+    Route::get('/register', [UserController::class, 'Register'])->name('register');
     Route::inertia('/employee-register', 'auth/Employee-Register')->name('employee-register');
     Route::inertia('/pending-approval', 'auth/Pending-Approval')->name('pending-approval');
     Route::inertia('/account-rejected', 'auth/Account-Rejected')->name('account-rejected');
