@@ -1,0 +1,64 @@
+.daily-activities-patient {
+    margin: -0.75rem 0 0.25rem;
+    color: #456173;
+    font-weight: 600;
+}
+
+.daily-activities-date {
+    margin: 0;
+    color: #607786;
+}
+
+.daily-activities-list {
+    display: grid;
+    gap: 0;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.daily-activities-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #e8eeec;
+}
+
+.daily-activities-list li:last-child {
+    border-bottom: 0;
+}
+
+.daily-activities-status {
+    color: #8a5a18;
+    font-weight: 600;
+    text-align: right;
+}
+
+.daily-activities-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.daily-activities-control input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: #1d5e4d;
+}
+
+.daily-activities-status.is-complete {
+    color: #1d5e4d;
+}
+
+@media (max-width: 480px) {
+    .daily-activities-list li {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .daily-activities-status {
+        text-align: left;
+    }
+}

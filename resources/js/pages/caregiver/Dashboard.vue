@@ -21,7 +21,10 @@ const columns = [
 ];
 
 const search = ref('');
-const selectedPatient = ref(null);
+const selectedPatientId = ref(null);
+const selectedPatient = computed(() =>
+    props.patients.find((patient) => patient.patient_id === selectedPatientId.value) ?? null,
+);
 
 const filteredPatients = computed(() => {
     const term = search.value.trim().toLowerCase();
@@ -38,11 +41,11 @@ const filteredPatients = computed(() => {
 });
 
 function openPatient(patient) {
-    selectedPatient.value = patient;
+    selectedPatientId.value = patient.patient_id;
 }
 
 function closePatient() {
-    selectedPatient.value = null;
+    selectedPatientId.value = null;
 }
 </script>
 
