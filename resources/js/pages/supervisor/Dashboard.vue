@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-import NavBar from '@/components/NavBar.vue';
 import DataTable from '@/components/DataTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 
@@ -84,11 +83,6 @@ const filteredRows = computed(() => {
 
 <template>
     <div>
-        <NavBar
-            :active-button="activeTab"
-            @change="activeTab = $event"
-        />
-
         <div class="table-wrapper">
             <input
                 id="search"
