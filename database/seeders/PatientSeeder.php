@@ -6,6 +6,7 @@ use App\Enums\EmergencyRelation;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Enums\UserRole;
+use App\Models\GeneratedCode;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Patient;
@@ -24,7 +25,7 @@ class PatientSeeder extends Seeder
             $query->where(User::IS_APPROVED, true);
         })->get();
 
-        foreach ($patients as $patient) {
+        foreach ($users as $user) {
             $role = $user['role'];
             if ($role === UserRole::PATIENT){            
                     $min_age = $user['age_range']['min'];
@@ -37,6 +38,11 @@ class PatientSeeder extends Seeder
                             User::PASSWORD => $user['password'],
                             User::IS_APPROVED => $user['is_approved']
                         ]);
+                    
+                    dump($user['family_code']);
+                    GeneratedCode::create([
+                        GeneratedCode::CODE => $user['family_code'],
+                    ]);
 
                     Patient::factory()
                         ->for($createdUser, 'user')
