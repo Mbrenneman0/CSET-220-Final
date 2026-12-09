@@ -1,7 +1,6 @@
 <script setup>
     import { ref, computed } from 'vue';
 
-    import NavBar from '@/components/NavBar.vue';
     import DataTable from '@/components/DataTable.vue';
     import AppLayout from '@/layouts/AppLayout.vue';
 
@@ -10,14 +9,6 @@
     defineOptions({
         layout: AppLayout
     });
-
-    // Currently selected tab
-    const activeTab = ref('cases');
-
-    // Change active tab
-    function changeTab(tab) {
-        activeTab.value = tab;
-    }
 
     const columns = {
     cases: [
@@ -69,11 +60,6 @@
 </script>
 
 <template>
-    <NavBar
-        :active-button="activeTab"
-        @change="changeTab"
-    />
-
     <div class="table-wrapper">
         <input type="search" name="search" id="search" placeholder="Search &#128269;"></input>
 
