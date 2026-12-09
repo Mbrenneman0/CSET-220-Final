@@ -28,5 +28,6 @@ return [
     "Patient wants confirmation that chocolate is good for the heart.",
     "Patient reports no complaints, which staff find suspicious.",
     "Patient is doing remarkably well despite refusing to follow half of the recommendations.",
-    "Patient spent all of their money on QVC buying trinkets for grandchildren."
+    "Patient spent all of their money on QVC buying trinkets for grandchildren.",
+    "Patient is bald",
 ];
