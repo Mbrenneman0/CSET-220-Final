@@ -32,6 +32,8 @@ class UserController extends Controller
         ]);
     }
 
+    
+
     public function Logout()
     {
         //
@@ -85,3 +87,7 @@ class UserController extends Controller
         ]);
     }
 }
+
+use App\Models\GeneratedCode;
+
+$newCode = GeneratedCode::generate();
