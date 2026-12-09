@@ -4,11 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property string $date
+ * @property \Illuminate\Support\Carbon $date
  * @property int $supervisor_id
  * @property int $doctor_id
  * @property int $caregiver_1

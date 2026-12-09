@@ -36,6 +36,8 @@ class DatabaseSeeder extends Seeder
             MedicationSeeder::class,
             RosterSeeder::class,
             AppointmentSeeder::class,
+            PrescriptionSeeder::class,
+            CareActivitySeeder::class,
             PaymentSeeder::class,
         ]);
     }
