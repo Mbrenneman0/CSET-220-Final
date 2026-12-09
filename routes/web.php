@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CaregiverController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\UserController;
@@ -84,6 +85,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('cargiver.')
         ->middleware('role:' . UserRole::CAREGIVER->value)
         ->group(function () {
+            Route::post('/patients/{patient}/activities', [CaregiverController::class, 'MarkActivity'])
+                ->name('patients.activities.mark');
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
         });
 

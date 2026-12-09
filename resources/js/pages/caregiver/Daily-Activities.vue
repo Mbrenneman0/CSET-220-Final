@@ -1,7 +1,9 @@
 <script setup>
-import { computed } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import CaregiverController from '@/actions/App/Http/Controllers/CaregiverController';
 
-import '../../../css/pages/patient-info.css';
+import '../../../css/pages/daily-activities.css';
 
 const props = defineProps({
     patient: {
@@ -15,6 +17,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
+const savingActivity = ref(null);
 
 const tasks = [
     { key: 'morning_med', label: 'Morning medication' },
@@ -40,6 +43,25 @@ const activityStatuses = computed(() =>
         };
     }),
 );
+
+function updateActivity(activity, completed) {
+    if (savingActivity.value !== null) {
+        return;
+    }
+
+    savingActivity.value = activity;
+
+    router.post(
+        CaregiverController.MarkActivity.url({ patient: props.patient.patient_id }),
+        { activity, completed },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                savingActivity.value = null;
+            },
+        },
+    );
+}
 </script>
 
 <template>
@@ -68,69 +90,22 @@ const activityStatuses = computed(() =>
             <ul class="daily-activities-list">
                 <li v-for="activity in activityStatuses" :key="activity.key">
                     <span>{{ activity.label }}</span>
-                    <span
-                        class="daily-activities-status"
-                        :class="{ 'is-complete': activity.completed }"
-                    >
-                        {{ activity.status }}
-                    </span>
+                    <label class="daily-activities-control">
+                        <input
+                            type="checkbox"
+                            :checked="activity.completed"
+                            :disabled="savingActivity !== null"
+                            @change="updateActivity(activity.key, $event.target.checked)"
+                        />
+                        <span
+                            class="daily-activities-status"
+                            :class="{ 'is-complete': activity.completed }"
+                        >
+                            {{ savingActivity === activity.key ? 'Saving...' : activity.status }}
+                        </span>
+                    </label>
                 </li>
             </ul>
         </section>
     </div>
 </template>
-
-<style scoped>
-.daily-activities-patient {
-    margin: -0.75rem 0 0.25rem;
-    color: #456173;
-    font-weight: 600;
-}
-
-.daily-activities-date {
-    margin: 0;
-    color: #607786;
-}
-
-.daily-activities-list {
-    display: grid;
-    gap: 0;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.daily-activities-list li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid #e8eeec;
-}
-
-.daily-activities-list li:last-child {
-    border-bottom: 0;
-}
-
-.daily-activities-status {
-    color: #8a5a18;
-    font-weight: 600;
-    text-align: right;
-}
-
-.daily-activities-status.is-complete {
-    color: #1d5e4d;
-}
-
-@media (max-width: 480px) {
-    .daily-activities-list li {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-    .daily-activities-status {
-        text-align: left;
-    }
-}
-</style>
