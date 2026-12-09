@@ -3,11 +3,13 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
 use App\Enums\UserRole;
 use App\Enums\EmergencyRelation;
 use App\Models\Care_Group;
 use App\Models\Patient;
 use App\Models\User;
+use App\Models\GeneratedCode;
 
 class PatientFactory extends Factory
 {
@@ -26,7 +28,9 @@ class PatientFactory extends Factory
                 ->state([
                     User::IS_APPROVED => true,
                 ]),
-            Patient::FAMILY_CODE => fake()->unique()->numerify('####'),
+            Patient::FAMILY_CODE => fn () => Hash::make(
+                    GeneratedCode::generate()
+            ),
             Patient::EMERGENCY_CONTACT => fake()->name(),
             Patient::EMERGENCY_PHONE => fake()->unique()->numerify('##########'),
             Patient::EMERGENCY_RELATION => fake()->randomElement(EmergencyRelation::cases())->value,
