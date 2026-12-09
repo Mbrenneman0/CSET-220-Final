@@ -1,18 +1,26 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 
 import DataTable from '@/components/DataTable.vue';
 
-import '../../../css/pages/dashboard.css';
+import '../../../css/layouts/dashboard.css';
 
 const props = defineProps({
     rosters: {
         type: Array,
         default: () => [],
     },
+    hasMore: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const search = ref('');
+const loading = ref(false);
+const loadedRosters = ref([...props.rosters]);
+const hasMore = ref(props.hasMore);
 
 const columns = [
     { key: 'date', label: 'Date' },
@@ -28,15 +36,43 @@ const filteredRosters = computed(() => {
     const term = search.value.trim().toLowerCase();
 
     if (!term) {
-        return props.rosters;
+        return loadedRosters.value;
     }
 
-    return props.rosters.filter((roster) =>
+    return loadedRosters.value.filter((roster) =>
         Object.values(roster).some((value) =>
             String(value ?? '').toLowerCase().includes(term),
         ),
     );
 });
+
+watch(() => props.rosters, (rosters) => {
+    if (loading.value) {
+        loadedRosters.value.push(...rosters);
+    } else {
+        loadedRosters.value = [...rosters];
+    }
+});
+
+watch(() => props.hasMore, (value) => {
+    hasMore.value = value;
+});
+
+function loadMore() {
+    loading.value = true;
+
+    router.get(
+        window.location.pathname,
+        { offset: loadedRosters.value.length },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            onFinish: () => {
+                loading.value = false;
+            },
+        },
+    );
+}
 </script>
 
 <template>
@@ -50,6 +86,9 @@ const filteredRosters = computed(() => {
                 placeholder="Search rosters"
             />
             <DataTable :columns="columns" :rows="filteredRosters" />
+            <button v-if="hasMore" type="button" :disabled="loading" @click="loadMore">
+                {{ loading ? 'Loading...' : 'Load More' }}
+            </button>
         </div>
     </div>
 </template>

@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -31,21 +32,21 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->group(function () {
             Route::inertia('/doctor-appointments', 'admin/Doctor-Appointments')->name('doctor-appointments');
             Route::inertia('/employee-salary', 'admin/Employee-Salary')->name('employee-salary');
-            Route::inertia('/employees', 'admin/Employees')->name('employees');
+            Route::get('/employees', [SupervisorController::class, 'ViewEmployees'])->name('employees');
             Route::inertia('/new-roster', 'admin/New-Roster')->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
-            Route::inertia('/patients', 'admin/Patients')->name('patients');
+            Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
             Route::inertia('/payments', 'admin/Payments')->name('payments');
-            Route::get('/registration-approval', [AdminController::class, 'RegistrationApprovals'])
+            Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
             Route::inertia('/reports', 'admin/Reports')->name('reports');
             Route::inertia('/roles', 'admin/Roles')->name('roles');
-            Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
 
-            Route::post('/accounts/{user}/approve', [AdminController::class, 'ApproveAccount'])
+            Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])
                 ->name('accounts.approve');
 
-            Route::post('/accounts/{user}/reject', [AdminController::class, 'RejectAccount'])
+            Route::post('/accounts/{user}/reject', [SupervisorController::class, 'RejectAccount'])
                 ->name('accounts.reject');
         });
 
@@ -57,7 +58,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::inertia('/appointments', 'doctor/Appointments')->name('appointments');
             Route::inertia('/new-prescription', 'doctor/New-Prescription')->name('new-prescription');
             Route::inertia('/patient-prescriptions', 'doctor/Patient-Prescriptions')->name('patient-prescriptions');
-            Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
         });
 
     // supervisor
@@ -65,11 +66,12 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('supervisor.')
         ->middleware('role:' . UserRole::SUPERVISOR->value)
         ->group(function () {
-            Route::inertia('/employees', 'supervisor/Employees')->name('employees');
-            Route::inertia('/patients', 'supervisor/Patients')->name('patients');
-            Route::inertia('/registration-approval', 'supervisor/Registration-Approval')->name('registration-approval');
+            Route::get('/employees', [SupervisorController::class, 'ViewEmployees'])->name('employees');
+            Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
+            Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
+                ->name('registration-approval');
             Route::inertia('/reports', 'supervisor/Reports')->name('reports');
-            Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
             Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])
                 ->name('accounts.approve');
 
@@ -82,7 +84,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('cargiver.')
         ->middleware('role:' . UserRole::CAREGIVER->value)
         ->group(function () {
-            Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
         });
 
     // patient
@@ -90,7 +92,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('patient.')
         ->middleware('role:' . UserRole::PATIENT->value)
         ->group(function () {
-            Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
         });
 
     // family
@@ -98,7 +100,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('family.')
         ->middleware('role:' . UserRole::FAMILY_MEMBER->value)
         ->group(function () {
-            Route::inertia('/roster', 'shared/Roster')->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
         });
 
     // shared pages

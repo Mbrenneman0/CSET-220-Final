@@ -1,10 +1,19 @@
 <script setup>
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
 
     import iDataTable from '@/components/IDataTable.vue';
-    import PatientDetails from '../shared/Patient-Details.vue';
+    import PatientDetails from '../shared/Patient-Info.vue';
 
-    import '../../../css/pages/dashboard.css'
+    import '../../../css/layouts/dashboard.css'
+
+    const props = defineProps({
+        patients: {
+            type: Array,
+            default: () => [],
+        },
+    });
+
+    const search = ref('');
 
     const columns = [
         { key: 'name', label: 'Patient Name' },
@@ -13,7 +22,19 @@
         { key: 'dob', label: 'DOB' }
     ];
 
-    const patients = [];
+    const filteredPatients = computed(() => {
+        const term = search.value.trim().toLowerCase();
+
+        if (!term) {
+            return props.patients;
+        }
+
+        return props.patients.filter((patient) =>
+            Object.values(patient).some((value) =>
+                String(value ?? '').toLowerCase().includes(term),
+            ),
+        );
+    });
 
     const selectedPatient = ref(null);
 
@@ -28,12 +49,18 @@
 
 <template>
     <div class="table-wrapper">
-        <input type="search" name="search" id="search" placeholder="Search &#128269;"></input>
+        <input
+            id="search"
+            v-model="search"
+            type="search"
+            name="search"
+            placeholder="Search patients"
+        />
 
         <iDataTable 
             :columns="columns"
-            :rows="patients"
-            @selected-row="openPatient"
+            :rows="filteredPatients"
+            @select-row="openPatient"
         />
     </div>
 

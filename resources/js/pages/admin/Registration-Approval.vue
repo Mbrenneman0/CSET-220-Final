@@ -5,7 +5,7 @@ import { router } from '@inertiajs/vue3';
 import DataTable from '@/components/DataTable.vue';
 import { approve, reject } from '@/routes/admin/accounts';
 
-import '../../../css/pages/dashboard.css';
+import '../../../css/layouts/dashboard.css';
 
 const props = defineProps({
     applicants: {
