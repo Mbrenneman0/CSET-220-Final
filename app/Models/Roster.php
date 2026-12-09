@@ -42,13 +42,14 @@ class Roster extends Model
     public const DATE = 'date';
     public const SUPERVISOR_ID = 'supervisor_id';
     public const DOCTOR_ID = 'doctor_id';
-    public const CAREGIVER_1 = 'caregiver_;1';
+    public const CAREGIVER_1 = 'caregiver_1';
     public const CAREGIVER_2 = 'caregiver_2';
     public const CAREGIVER_3 = 'caregiver_3';
     public const CAREGIVER_4 = 'caregiver_4';
 
     protected $table = 'rosters';
     protected $primaryKey = 'date';
+    protected $keyType = 'string';
 
     public $incrementing = false;
 
@@ -58,7 +59,8 @@ class Roster extends Model
         self::CAREGIVER_1 ,
         self::CAREGIVER_2,
         self::CAREGIVER_3,
-        self::CAREGIVER_4
+        self::CAREGIVER_4,
+        self::DATE,
     ];
 
     protected function casts(): array
@@ -95,7 +97,7 @@ class Roster extends Model
         );
     }
 
-        public function caregiver2(): BelongsTo
+    public function caregiver2(): BelongsTo
     {
         return $this->belongsTo(
             Employee::class,
@@ -104,7 +106,7 @@ class Roster extends Model
         );
     }
 
-        public function caregiver3(): BelongsTo
+    public function caregiver3(): BelongsTo
     {
         return $this->belongsTo(
             Employee::class,
@@ -113,7 +115,7 @@ class Roster extends Model
         );
     }
 
-        public function caregiver4(): BelongsTo
+    public function caregiver4(): BelongsTo
     {
         return $this->belongsTo(
             Employee::class,

@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
+use App\Enums\UserRole;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
@@ -46,9 +47,10 @@ class CreateNewUser implements CreatesNewUsers
         $user->phone_number = $input['phone_number'];
         $user->DOB = $input['DOB'];
         $user->password = $input['password'];
+        $user->is_approved = null; // Set to null for pending approval
 
         // Assign the role server-side
-        $patientRole = Role::where('role_name', 'Patient')->firstOrFail();
+        $patientRole = Role::where('role_name', UserRole::PATIENT->value)->firstOrFail();
         $user->role_id = $patientRole->role_id;
 
         $user->save();
