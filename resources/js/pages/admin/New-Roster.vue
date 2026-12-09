@@ -1,7 +1,7 @@
 <script setup>
 import { reactive } from 'vue';
 
-import '../../../css/pages/dashboard.css';
+import '../../../css/layouts/dashboard.css';
 
 defineProps({
     supervisors: {
