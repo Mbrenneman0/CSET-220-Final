@@ -1,0 +1,100 @@
+.patient-info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgb(18 32 45 / 55%);
+    backdrop-filter: blur(3px);
+}
+
+.patient-info-panel {
+    position: relative;
+    width: min(100%, 38rem);
+    max-height: min(85vh, 48rem);
+    overflow-y: auto;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid #e3ebe8;
+    border-radius: 1rem;
+    color: #233b4d;
+    background: #fff;
+    box-shadow: 0 1.5rem 4rem rgb(11 31 43 / 25%);
+}
+
+.patient-info-panel h2 {
+    margin: 0 2.5rem 1.5rem 0;
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    line-height: 1.25;
+}
+
+.close-button {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 0;
+    border-radius: 0.65rem;
+    color: #4a6374;
+    background: #f0f5f3;
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.close-button:hover {
+    color: #1d5e4d;
+    background: #e4f0eb;
+}
+
+.close-button:focus-visible {
+    outline: 3px solid #78a997;
+    outline-offset: 2px;
+}
+
+.patient-info-details {
+    display: grid;
+    gap: 0;
+    margin-top: 1rem;
+}
+
+.patient-info-details p {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.7fr) minmax(0, 1.3fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #e8eeec;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.patient-info-details p:last-child {
+    border-bottom: 0;
+}
+
+.patient-info-details strong {
+    color: #456173;
+}
+
+@media (max-width: 480px) {
+    .patient-info-overlay {
+        align-items: flex-end;
+        padding: 0.5rem;
+    }
+
+    .patient-info-panel {
+        max-height: 90vh;
+        border-radius: 1rem 1rem 0.5rem 0.5rem;
+    }
+
+    .patient-info-details p {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+    }
+}

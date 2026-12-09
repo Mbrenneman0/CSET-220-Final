@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Enums\UserRole;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
 
 // homepage
@@ -36,7 +37,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::inertia('/employees', 'admin/Employees')->name('employees');
             Route::inertia('/new-roster', 'admin/New-Roster')->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
-            Route::inertia('/patients', 'admin/Patients')->name('patients');
+            Route::get('/patients', [AdminController::class, 'ViewPatients'])->name('patients');
             Route::inertia('/payments', 'admin/Payments')->name('payments');
             Route::inertia('/registration-approval', 'admin/Registration-Approvals')->name('registration-approval');
             Route::inertia('/reports', 'admin/Reports')->name('reports');

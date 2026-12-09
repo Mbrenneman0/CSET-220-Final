@@ -5,7 +5,7 @@
     import DataTable from '@/components/DataTable.vue';
     import AppLayout from '@/layouts/AppLayout.vue';
 
-    import '../../../css/pages/dashboard.css'
+    import '../../../css/layouts/dashboard.css'
 
     defineOptions({
         layout: AppLayout

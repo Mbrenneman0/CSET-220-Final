@@ -4,7 +4,7 @@ import Footer from '@/components/Footer.vue';
 import { dashboard, logout } from '@/routes';
 import { login, register } from '@/routes/auth';
 
-import '../../css/pages/welcome.css';
+import '../../css/layouts/welcome.css';
 </script>
 
 <template>
@@ -56,64 +56,3 @@ import '../../css/pages/welcome.css';
         <Footer />
     </div>
 </template>
-
-<style scoped>
-.welcome-page {
-    display: flex;
-    min-height: 100vh;
-    flex-direction: column;
-    background: #e8eef2;
-}
-
-.welcome-page header a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.welcome-main {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    padding: 2rem 1rem;
-}
-
-.welcome-card {
-    width: min(100%, 55rem);
-    padding: clamp(2rem, 5vw, 4rem);
-    border: 1px solid #cbdce6;
-    border-radius: 1rem;
-    background: #fff;
-}
-
-.welcome-card h2 {
-    color: #2c526b;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-}
-
-.welcome-card p {
-    margin-top: 1rem;
-    color: #526473;
-    line-height: 1.6;
-}
-
-.welcome-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-}
-
-.welcome-actions a {
-    padding: 0.65rem 1rem;
-    border: 1px solid #2c526b;
-    border-radius: 0.5rem;
-    color: #2c526b;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.welcome-actions .welcome-primary {
-    color: #fff;
-    background: #2c526b;
-}
-</style>
