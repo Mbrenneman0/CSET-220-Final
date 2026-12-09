@@ -4,12 +4,14 @@
     const page = usePage();
 
     const role = page.props.auth.user.role.role_name;
+    const rolePrefix = role === 'family_member' ? 'family' : role;
 
-    const patients = role+'/patients';
-    const employees = role+'/employees';
-    const roster = role+'/roster';
-    const payments = role+'/payments';
-    const reports = role+'/reports';
+    const patients = `/${rolePrefix}/patients`;
+    const employees = `/${rolePrefix}/employees`;
+    const roster = `/${rolePrefix}/roster`;
+    const payments = `/${rolePrefix}/payments`;
+    const reports = `/${rolePrefix}/reports`;
+    const registrationApproval = `/${rolePrefix}/registration-approval`;
 </script>
 
 <template>
@@ -23,6 +25,7 @@
             <Link :href="roster">Schedules</Link>
             <Link v-if="['admin'].includes(role)" :href="payments">Payments</Link>
             <Link v-if="['admin', 'supervisor'].includes(role)" :href="reports">Reports</Link>
+            <Link v-if="['admin', 'supervisor'].includes(role)" :href="registrationApproval">Registration Approvals</Link>
 
             <form action="/logout" method="POST">
 

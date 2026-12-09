@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -28,10 +30,20 @@ class SupervisorController extends Controller
         //
     }
 
-    public function ApproveAccounts()
+    public function ApproveAccount(User $user)
     {
-        //
+        $user->update(['is_approved' => true]);
+
+        return back()->with('success', 'User account approved successfully.');
     }
+
+    public function RejectAccount(User $user)
+    {
+        $user->update(['is_approved' => false]);
+
+        return back()->with('success', 'User account rejected successfully.');
+    }
+
 
     public function ViewAdminReport()
     {

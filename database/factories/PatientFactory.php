@@ -33,14 +33,20 @@ class PatientFactory extends Factory
             Patient::ADMISSION_DATE => function (array $attributes) {
                 $user = User::findOrFail($attributes[Patient::PATIENT_ID]);
 
-                $max_diff = max($user->{User::DOB}->age - Patient::MIN_ADMISSION_AGE, 0);
+                $max_diff = min(
+                    Patient::MAX_SEEDED_ADMISSION_YEARS,
+                    max(
+                        $user->{User::DOB}->age - Patient::MIN_ADMISSION_AGE,
+                        0
+                    )
+                );
 
                 return fake()->dateTimeBetween("-{$max_diff} years", now());
             },
             Patient::GROUP_ID => function (array $attributes) {
                 $user = User::findOrFail($attributes[Patient::PATIENT_ID]);
 
-                if (!$user->{User::IS_APPROVED}) {
+                if (!$user->isApproved()) {
                     return null;
                 }
 

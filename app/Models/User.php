@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $last_name
  * @property string $phone_number
  * @property string $DOB
- * @property int $is_approved
+ * @property bool|null $is_approved
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
@@ -77,6 +77,9 @@ class User extends Authenticatable
     public const PHONE_NUMBER = 'phone_number';
     public const IS_APPROVED = 'is_approved';
     public const DOB = 'DOB';
+    public const APPROVAL_PENDING = null;
+    public const APPROVAL_ACCEPTED = true;
+    public const APPROVAL_REJECTED = false;
 
     protected $table = 'users';
 
@@ -116,5 +119,20 @@ class User extends Authenticatable
     public function employee()
     {
         return $this->hasOne(Employee::class, Employee::EMPLOYEE_ID, self::USER_ID);
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->is_approved === true;
+    }
+
+    public function isPending(): bool
+    {
+        return $this->is_approved === null;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->is_approved === false;
     }
 }

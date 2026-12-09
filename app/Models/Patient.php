@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $emergency_contact
  * @property string $emergency_phone
  * @property string $emergency_relation
- * @property string $admission_date
+ * @property \Illuminate\Support\Carbon $admission_date
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Patient newModelQuery()
@@ -47,6 +47,7 @@ class Patient extends Model
     public const FAMILY_CODE = 'family_code';
     public const GROUP_ID = 'group_id';
     public const MIN_ADMISSION_AGE = 65;
+    public const MAX_SEEDED_ADMISSION_YEARS = 5;
     public const DAILY_RATE = 10;
     public const APPOINTMENT_COST = 50;
     public const MEDICATION_COST = 5;
