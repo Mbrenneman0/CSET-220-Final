@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 
 import iDataTable from '@/components/IDataTable.vue';
-import PatientDetails from '../shared/Patient-Details.vue';
+import PatientDetails from '../shared/Patient-Info.vue';
 
 import '../../../css/layouts/dashboard.css';
 
