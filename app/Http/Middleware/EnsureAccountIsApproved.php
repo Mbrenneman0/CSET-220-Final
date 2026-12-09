@@ -27,7 +27,7 @@ class EnsureAccountIsApproved
                 'message' => 'Your account is awaiting approval.',
             ]);
 
-            return to_route('pending');
+            return to_route('pending-approval');
         }
 
         // Rejected account

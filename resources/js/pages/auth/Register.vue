@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes/auth';
 import { store } from '@/routes/register';
+import { ref } from 'vue';
 
 defineProps<{
     passwordRules?: string;
@@ -21,6 +22,9 @@ defineOptions({
         description: 'Enter your details below to create your account',
     },
 });
+
+const role = ref('');
+
 </script>
 
 <template>
@@ -103,6 +107,77 @@ defineOptions({
                     :tabindex="5"
                 />
                 <InputError :message="errors.DOB" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="role">Role</Label>
+                <select id="role" name="role" v-model="role" required>
+                    <option value="" disabled>Select a role</option>
+                    <option value="patient">Patient</option>
+                    <option value="family_member">Family member</option>
+                    <option value="caregiver">Caregiver</option>
+                    <option value="doctor">Doctor</option>
+                    <option value="supervisor">Supervisor</option>
+                </select>
+                <InputError :message="errors.role" />
+            </div>
+
+            <div v-if="role === 'patient'" class="grid gap-6">
+                <div class="grid gap-2">
+                    <Label for="family_code">Family code</Label>
+                    <Input
+                        id="family_code"
+                        type="text"
+                        value="Generated when your account is created"
+                        readonly
+                    />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="emergency_contact">Emergency contact</Label>
+                    <Input
+                        id="emergency_contact"
+                        name="emergency_contact"
+                        type="text"
+                        required
+                        placeholder="Emergency contact name"
+                    />
+                    <InputError :message="errors.emergency_contact" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="emergency_phone">Emergency contact phone</Label>
+                    <Input
+                        id="emergency_phone"
+                        name="emergency_phone"
+                        type="tel"
+                        required
+                        placeholder="Emergency contact phone"
+                    />
+                    <InputError :message="errors.emergency_phone" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="emergency_relation">Relation to emergency contact</Label>
+                    <select
+                        id="emergency_relation"
+                        name="emergency_relation"
+                        required
+                    >
+                        <option value="" disabled selected>Select a relation</option>
+                        <option value="mother">Mother</option>
+                        <option value="father">Father</option>
+                        <option value="sister">Sister</option>
+                        <option value="brother">Brother</option>
+                        <option value="son">Son</option>
+                        <option value="daughter">Daughter</option>
+                        <option value="grandson">Grandson</option>
+                        <option value="granddaughter">Granddaughter</option>
+                        <option value="friend">Friend</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <InputError :message="errors.emergency_relation" />
+                </div>
             </div>
 
             <div class="grid gap-2">

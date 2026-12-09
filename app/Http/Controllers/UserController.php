@@ -14,14 +14,22 @@ class UserController extends Controller
         //
     }
 
-    public function Login()
+    public function Login(): Response
     {
-        //
+        return Inertia::render('auth/Login', [
+            'canResetPassword' => \Laravel\Fortify\Features::enabled(
+                \Laravel\Fortify\Features::resetPasswords()
+            ),
+            'status' => session('status'),
+        ]);
     }
 
-    public function Register()
+    public function Register(): Response
     {
-        //
+        return Inertia::render('auth/Register', [
+            'passwordRules' => \Illuminate\Validation\Rules\Password::defaults()
+                ->toPasswordRulesString(),
+        ]);
     }
 
     public function Logout()
