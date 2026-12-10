@@ -50,6 +50,10 @@ class Appointment extends Model
         self::TIME_DATE
     ];
 
+    protected $appends = [
+        'patient_name',
+    ];
+
     public function doctor() : BelongsTo {
         return $this -> belongsTo(Employee::class, self::DOCTOR_ID, Employee::EMPLOYEE_ID);
     }
@@ -64,6 +68,11 @@ class Appointment extends Model
             self::TIME_DATE => 'datetime',
             self::COMPLETED => 'boolean',
         ];
+    }
+
+    public function getPatientNameAttribute(): string
+    {
+        return $this->patient->patient_name;
     }
 
 }
