@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-import DataTable from '@/components/DataTable.vue';
+import iDataTable from '@/components/IDataTable.vue';
+import NavBar from '@/components/NavBar.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import DailyActivities from '@/pages/caregiver/Daily-Activities.vue';
 
 import '../../../css/layouts/dashboard.css';
 
@@ -15,83 +17,81 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
-    applicants: {
-        type: Array,
-        default: () => [],
-    },
-    notes: {
-        type: Array,
-        default: () => [],
-    },
 });
 
-const activeTab = ref('cases');
+const activeGroup = ref('1');
 const search = ref('');
+const selectedPatientId = ref(null);
 
-const columns = {
-    cases: [
-        { key: 'name', label: 'Patient Name' },
-        { key: 'health', label: 'Daily Activities' },
-        { key: 'phone', label: 'Phone Number' },
-        { key: 'dob', label: 'DOB' },
-        { key: 'is_approved', label: 'Approved Date' },
-    ],
-    applicants: [
-        { key: 'role', label: 'Account Type' },
-        { key: 'name', label: 'Applicant Name' },
-        { key: 'phone', label: 'Phone Number' },
-        { key: 'email', label: 'Email' },
-        { key: 'date', label: 'Application Date' },
-    ],
-    notes: [
-        { key: 'name', label: 'Patient Name' },
-        { key: 'contact', label: 'Emergency Contact' },
-        { key: 'relation', label: 'Contact Relation' },
-        { key: 'date', label: 'Date Added' },
-    ],
-};
+const selectedPatient = computed(() =>
+    props.patients.find((patient) => patient.patient_id === selectedPatientId.value) ?? null,
+);
 
-const currentColumns = computed(() => columns[activeTab.value]);
-
-const currentRows = computed(() => {
-    switch (activeTab.value) {
-        case 'cases':
-            return props.patients;
-        case 'applicants':
-            return props.applicants;
-        case 'notes':
-            return props.notes;
-        default:
-            return [];
-    }
-});
+const columns = [
+    { key: 'name', label: 'Patient Name' },
+    { key: 'dob', label: 'Date of Birth' },
+    { key: 'phone', label: 'Phone Number' },
+    { key: 'admission_date', label: 'Admission Date' },
+];
 
 const filteredRows = computed(() => {
+    const groupPatients = props.patients.filter(
+        (patient) => String(patient.group_id) === activeGroup.value,
+    );
     const term = search.value.trim().toLowerCase();
 
     if (!term) {
-        return currentRows.value;
+        return groupPatients;
     }
 
-    return currentRows.value.filter((row) =>
+    return groupPatients.filter((row) =>
         Object.values(row).some((value) =>
             String(value ?? '').toLowerCase().includes(term),
         ),
     );
 });
+
+function selectGroup(group) {
+    activeGroup.value = group;
+    search.value = '';
+    selectedPatientId.value = null;
+}
+
+function openPatient(patient) {
+    selectedPatientId.value = patient.patient_id;
+}
+
+function closePatient() {
+    selectedPatientId.value = null;
+}
 </script>
 
 <template>
-    <div>
+    <div class="supervisor-dashboard">
+        <NavBar
+            :active-button="activeGroup"
+            @change="selectGroup"
+        />
         <div class="table-wrapper">
             <input
                 id="search"
                 v-model="search"
                 type="search"
                 name="search"
-                placeholder="Search"
+                placeholder="Search patients"
             />
-            <DataTable :columns="currentColumns" :rows="filteredRows" />
+            <iDataTable
+                :columns="columns"
+                :rows="filteredRows"
+                @select-row="openPatient"
+            />
         </div>
+        <DailyActivities
+            v-if="selectedPatient"
+            :patient="selectedPatient"
+            :activities="selectedPatient.daily_activities"
+            :read-only="true"
+            @close="closePatient"
+        />
     </div>
 </template>
