@@ -135,4 +135,9 @@ class User extends Authenticatable
     {
         return $this->is_approved === false;
     }
+
+    public function fullName(): string
+    {
+        return $this->{self::FIRST_NAME} . " " . $this->{self::LAST_NAME};
+    }
 }
