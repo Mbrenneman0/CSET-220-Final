@@ -1,0 +1,65 @@
+.patient-dashboard {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.patient-dashboard-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #e3ebe8;
+}
+
+.patient-dashboard-identity h1 {
+    margin: 0;
+    color: #233b4d;
+    font-size: 1.75rem;
+}
+
+.patient-dashboard-identity p {
+    margin: 0.4rem 0 0;
+    color: #607786;
+}
+
+.patient-dashboard-date {
+    display: grid;
+    justify-items: end;
+    gap: 0.4rem;
+    color: #456173;
+    font-weight: 600;
+}
+
+.patient-dashboard-date input {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #cbd8d4;
+    border-radius: 0.4rem;
+    color: #233b4d;
+    background: #fff;
+    font: inherit;
+}
+
+.patient-dashboard-activities h2 {
+    margin: 0 0 1rem;
+    color: #233b4d;
+    font-size: 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .patient-dashboard {
+        padding: 1rem;
+    }
+
+    .patient-dashboard-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .patient-dashboard-date {
+        justify-items: start;
+    }
+}
