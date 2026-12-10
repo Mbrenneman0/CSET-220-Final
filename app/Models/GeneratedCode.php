@@ -23,7 +23,7 @@ class GeneratedCode extends Model
 
     public static function generate(): string
     {
-         while (true) {
+        while (true) {
             $code = sprintf('%04d', random_int(0, 9999));
 
             try {

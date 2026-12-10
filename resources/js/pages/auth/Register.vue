@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes/auth';
 import { store } from '@/routes/register';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 defineProps<{
     passwordRules?: string;
@@ -24,6 +24,38 @@ defineOptions({
 });
 
 const role = ref('');
+
+const familyCode = ref('');
+
+const generatingFamilyCode = ref(false);
+const familyCodeError = ref('');
+
+watch(role, async (selectedRole) => {
+    familyCodeError.value = '';
+
+    if (selectedRole !== 'patient' || familyCode.value) {
+        return;
+    }
+
+    generatingFamilyCode.value = true;
+
+    try {
+        const response = await fetch('/auth/family-code', {
+            headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) {
+            throw new Error('Family code request failed.');
+        }
+
+        const data: { family_code: string } = await response.json();
+        familyCode.value = data.family_code;
+    } catch {
+        familyCodeError.value = 'Could not generate a family code. Please try selecting Patient again.';
+    } finally {
+        generatingFamilyCode.value = false;
+    }
+});
 
 </script>
 
@@ -124,13 +156,17 @@ const role = ref('');
 
             <div v-if="role === 'patient'" class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="family_code">Family code</Label>
+                    <Label for="family_code">Family code (View Only)</Label>
                     <Input
                         id="family_code"
+                        name="family_code"
                         type="text"
-                        value="Generated when your account is created"
+                        v-model="familyCode"
                         readonly
                     />
+                    <p v-if="generatingFamilyCode">Generating family code…</p>
+                    <p v-if="familyCodeError">{{ familyCodeError }}</p>
+                    <InputError :message="errors.family_code" />
                 </div>
 
                 <div class="grid gap-2">
@@ -212,7 +248,7 @@ const role = ref('');
                 type="submit"
                 class="mt-2 w-full"
                 :tabindex="8"
-                :disabled="processing"
+                :disabled="processing || (role === 'patient' && (!familyCode || generatingFamilyCode))"
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />

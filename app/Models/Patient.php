@@ -110,10 +110,9 @@ class Patient extends Model
     public function totalBill(): int
     {
         $total = 0;
-        foreach($this->prescriptions as $presciption)
-            {
-                $total += (int)(self::MEDICATION_COST * $presciption->durationInMonths() * $presciption->number_of_meds());
-            }
+        foreach ($this->prescriptions as $presciption) {
+            $total += (int)(self::MEDICATION_COST * $presciption->durationInMonths() * $presciption->number_of_meds());
+        }
         $total += self::DAILY_RATE * $this->daysAdmitted();
         $total += self::APPOINTMENT_COST * $this->appointments()->where(Appointment::COMPLETED, true)->count();
         return $total;
@@ -131,5 +130,4 @@ class Patient extends Model
             2
         );
     }
-
 }
