@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Roster;
+use App\Models\GeneratedCode;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Http\JsonResponse;
 
 class UserController extends Controller
 {
@@ -32,11 +34,18 @@ class UserController extends Controller
         ]);
     }
 
-    
+
 
     public function Logout()
     {
-        //
+        //handled in fortify
+    }
+
+    public function GenerateFamilyCode(): JsonResponse
+    {
+        $familyCode = GeneratedCode::generate();
+
+        return response()->json(['family_code' => $familyCode]);
     }
 
     public function ViewSchedule(Request $request): Response
@@ -87,7 +96,3 @@ class UserController extends Controller
         ]);
     }
 }
-
-use App\Models\GeneratedCode;
-
-$newCode = GeneratedCode::generate();

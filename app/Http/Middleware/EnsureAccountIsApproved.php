@@ -27,7 +27,7 @@ class EnsureAccountIsApproved
                 'message' => 'Your account is awaiting approval.',
             ]);
 
-            return to_route('pending-approval');
+            return to_route('auth.pending-approval');
         }
 
         // Rejected account
@@ -43,7 +43,7 @@ class EnsureAccountIsApproved
                 'message' => 'Your account registration was rejected.',
             ]);
 
-            return to_route('rejected');
+            return to_route('auth.account-rejected');
         }
 
         // Approved account
