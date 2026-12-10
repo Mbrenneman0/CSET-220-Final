@@ -82,7 +82,7 @@ class Roster extends Model
     {
         return $this->belongsTo(
             Employee::class,
-            self::DOCTOR_ID,
+            self::SUPERVISOR_ID,
             Employee::EMPLOYEE_ID
         );
     }

@@ -11,6 +11,8 @@ defineProps({
     }
 });
 
+const emit = defineEmits(['select-row']);
+
 function getValue(row, key) {
     return key.split('.').reduce(
         (value, property) => value?.[property],
@@ -61,11 +63,12 @@ function formatValue(row, column) {
 
                         <!-- Make the patient name clickable -->
                         <button
-                            v-if="column.key === 'patient_name'"
+                            v-if="column.key === 'name' || column.key === 'patient_name'"
+                            type="button"
                             class="patient-link"
-                            @click="$emit('select-row', row)"
+                            @click="emit('select-row', row)"
                         >
-                            {{ getValue(row, column) }}
+                            {{ formatValue(row, column) }}
                         </button>
 
                         <!-- Display all other columns normally -->
