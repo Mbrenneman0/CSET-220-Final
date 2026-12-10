@@ -13,7 +13,7 @@ class DashboardController extends Controller
 
         return match ($role) {
             UserRole::ADMIN->value => app(AdminController::class)->Dashboard(),
-            UserRole::PATIENT->value => app(PatientController::class)->Dashboard(),
+            UserRole::PATIENT->value => app(PatientController::class)->Dashboard(request()),
             UserRole::DOCTOR->value => app(DoctorController::class)->Dashboard(),
             UserRole::CAREGIVER->value => app(CaregiverController::class)->Dashboard(),
             UserRole::FAMILY_MEMBER->value => app(FamilyMemberController::class)->Dashboard(),
