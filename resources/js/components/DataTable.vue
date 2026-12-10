@@ -10,6 +10,35 @@ defineProps({
         required: true
     }
 });
+
+function getValue(row, key) {
+    return key.split('.').reduce(
+        (value, property) => value?.[property],
+        row
+    );
+}
+
+function formatValue(row, column) {
+    const value = getValue(row, column.key);
+
+    if (
+        typeof value === 'string' &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)
+    ) {
+        return new Date(value).toLocaleString('en-US', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+        });
+    }
+
+    return value;
+}
+
+
 </script>
 
 <template>
@@ -34,7 +63,7 @@ defineProps({
                             :row="row"
                             :value="row[column.key]"
                         >
-                            {{ row[column.key] }}
+                            {{formatValue(row, column)}}
                         </slot>
                     </td>
                 </tr>
