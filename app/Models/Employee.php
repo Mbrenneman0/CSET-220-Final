@@ -111,4 +111,9 @@ class Employee extends Model
             self::EMPLOYEE_ID
         );
     }
+
+    public function fullName(): string
+    {
+        return $this->user->fullName();
+    }
 }

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 
-import DataTable from '@/components/DataTable.vue';
+import IDataTable from '@/components/IDataTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 
 import '../../../css/layouts/dashboard.css';
@@ -22,7 +22,7 @@ const upcomingAppointments = computed(() =>
 );
 
 const columns = [
-    { key: 'patient', label: 'Patient' },
+    { key: 'patient_name', label: 'Patient' },
     { key: 'time_date', label: 'Date and Time' },
     { key: 'completed', label: 'Completed' },
 ];
@@ -32,7 +32,7 @@ const columns = [
     <div>
         <p>Upcoming appointments: {{ upcomingAppointments.length }}</p>
         <div class="table-wrapper">
-            <DataTable :columns="columns" :rows="upcomingAppointments" />
+            <IDataTable :columns="columns" :rows="upcomingAppointments" />
         </div>
     </div>
 </template>
