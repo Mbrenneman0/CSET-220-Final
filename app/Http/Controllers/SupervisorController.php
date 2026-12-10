@@ -43,7 +43,9 @@ class SupervisorController extends Controller
                     ->take(1)
                     ->values()
                     ->map(fn (Care_Activity $activity): array => [
-                        'date' => $activity->date?->toDateString(),
+                        'date' => $activity->date
+                            ? \Illuminate\Support\Carbon::parse($activity->date)->toDateString()
+                            : null,
                         'morning_med' => $activity->morning_med,
                         'afternoon_med' => $activity->afternoon_med,
                         'night_med' => $activity->night_med,
