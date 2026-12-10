@@ -14,6 +14,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    readOnly: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const emit = defineEmits(['close']);
@@ -45,7 +49,7 @@ const activityStatuses = computed(() =>
 );
 
 function updateActivity(activity, completed) {
-    if (savingActivity.value !== null) {
+    if (props.readOnly || savingActivity.value !== null) {
         return;
     }
 
@@ -90,7 +94,15 @@ function updateActivity(activity, completed) {
             <ul class="daily-activities-list">
                 <li v-for="activity in activityStatuses" :key="activity.key">
                     <span>{{ activity.label }}</span>
-                    <label class="daily-activities-control">
+                    <div v-if="props.readOnly" class="daily-activities-control">
+                        <span
+                            class="daily-activities-status"
+                            :class="{ 'is-complete': activity.completed }"
+                        >
+                            {{ activity.status }}
+                        </span>
+                    </div>
+                    <label v-else class="daily-activities-control">
                         <input
                             type="checkbox"
                             :checked="activity.completed"

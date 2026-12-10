@@ -20,7 +20,7 @@
 
         <nav>
             <Link href="/dashboard">Dashboard</Link>
-            <Link v-if="['admin', 'supervisor', 'doctor', 'caregiver'].includes(role)" :href="patients">Patients</Link>
+            <Link v-if="['admin', 'supervisor', 'doctor'].includes(role)" :href="patients">Patients</Link>
             <Link v-if="['admin', 'supervisor'].includes(role)" :href="employees">Employees</Link>
             <Link :href="roster">Schedules</Link>
             <Link v-if="['admin'].includes(role)" :href="payments">Payments</Link>

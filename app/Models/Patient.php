@@ -72,6 +72,10 @@ class Patient extends Model
         self::FAMILY_CODE => 'hashed',
     ];
 
+    protected $appends = [
+        'patient_name',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, self::PATIENT_ID, User::USER_ID);
@@ -130,4 +134,10 @@ class Patient extends Model
             2
         );
     }
+
+    public function getPatientNameAttribute(): string
+    {
+        return $this->user->fullName();
+    }
+
 }

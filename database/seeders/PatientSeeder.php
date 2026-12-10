@@ -52,6 +52,6 @@ class PatientSeeder extends Seeder
                 }
         }
 
-        Patient::factory()->count(50)->create();
+        Patient::factory()->createMany(50);
     }
 }

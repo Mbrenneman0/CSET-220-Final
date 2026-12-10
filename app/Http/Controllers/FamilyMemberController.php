@@ -2,14 +2,72 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
+use App\Models\Care_Activity;
+use App\Models\Patient;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class FamilyMemberController extends Controller
 {
-    public function Dashboard()
+    public function Dashboard(Request $request): Response
     {
-        return Inertia::render('family/Dashboard');
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $selectedDate = $validated['date'] ?? today()->toDateString();
+
+        $patient = Patient::query()
+            ->with('user:family_code')
+            ->findOrFail(Auth::id());
+
+        $dailyActivity = Care_Activity::query()
+            ->where(Care_Activity::PATIENT_ID, $patient->getKey())
+            ->whereDate(Care_Activity::DATE, $selectedDate)
+            ->orderByDesc('id')
+            ->first();
+
+        $appointments = Appointment::query()
+            ->with('doctor.user:user_id,first_name,last_name')
+            ->where(Appointment::PATIENT_ID, $patient->getKey())
+            ->whereDate(Appointment::TIME_DATE, $selectedDate)
+            ->orderBy(Appointment::TIME_DATE)
+            ->get()
+            ->map(fn (Appointment $appointment): array => [
+                'id' => (string) $appointment->getKey(),
+                'completed' => $appointment->completed,
+                'doctor' => trim(
+                    ($appointment->doctor?->user?->first_name ?? '') . ' ' .
+                    ($appointment->doctor?->user?->last_name ?? '')
+                ),
+                'time' => $appointment->time_date !== null
+                    ? Carbon::parse($appointment->time_date)->format('g:i A')
+                    : null,
+            ]);
+
+        return Inertia::render('patient/Dashboard', [
+            'patient' => [
+                'patient_id' => $patient->getKey(),
+                'name' => trim(
+                    ($patient->user?->first_name ?? '') . ' ' .
+                    ($patient->user?->last_name ?? '')
+                ),
+            ],
+            'selectedDate' => $selectedDate,
+            'dailyActivity' => $dailyActivity
+                ? [
+                    'morning_med' => $dailyActivity->morning_med,
+                    'afternoon_med' => $dailyActivity->afternoon_med,
+                    'night_med' => $dailyActivity->night_med,
+                    'morning_meal' => $dailyActivity->morning_meal,
+                    'afternoon_meal' => $dailyActivity->afternoon_meal,
+                    'night_meal' => $dailyActivity->night_meal,
+                ]
+                : null,
+            'appointments' => $appointments,
+        ]);
     }
 }

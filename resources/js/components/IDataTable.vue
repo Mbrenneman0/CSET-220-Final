@@ -10,6 +10,36 @@ defineProps({
         required: true
     }
 });
+
+const emit = defineEmits(['select-row']);
+
+function getValue(row, key) {
+    return key.split('.').reduce(
+        (value, property) => value?.[property],
+        row
+    );
+}
+
+function formatValue(row, column) {
+    const value = getValue(row, column.key);
+
+    if (
+        typeof value === 'string' &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)
+    ) {
+        return new Date(value).toLocaleString('en-US', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+        });
+    }
+
+    return value;
+}
+
 </script>
 
 <template>
@@ -33,16 +63,17 @@ defineProps({
 
                         <!-- Make the patient name clickable -->
                         <button
-                            v-if="column.key === 'name'"
+                            v-if="column.key === 'name' || column.key === 'patient_name'"
+                            type="button"
                             class="patient-link"
-                            @click="$emit('select-row', row)"
+                            @click="emit('select-row', row)"
                         >
-                            {{ row[column.key] }}
+                            {{ formatValue(row, column) }}
                         </button>
 
                         <!-- Display all other columns normally -->
                         <span v-else>
-                            {{ row[column.key] }}
+                            {{ formatValue(row, column) }}
                         </span>
 
                     </td>
