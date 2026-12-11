@@ -15,20 +15,20 @@
 
 .patient-dashboard-identity h1 {
     margin: 0;
-    color: #233b4d;
+    color: #bce2ff;
     font-size: 1.75rem;
 }
 
 .patient-dashboard-identity p {
     margin: 0.4rem 0 0;
-    color: #607786;
+    color: #8cc4e9;
 }
 
 .patient-dashboard-date {
     display: grid;
     justify-items: end;
     gap: 0.4rem;
-    color: #456173;
+    color: #8cc4e9;
     font-weight: 600;
 }
 
