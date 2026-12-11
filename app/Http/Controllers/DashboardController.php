@@ -16,7 +16,7 @@ class DashboardController extends Controller
             UserRole::PATIENT->value => app(PatientController::class)->Dashboard(request()),
             UserRole::DOCTOR->value => app(DoctorController::class)->Dashboard(),
             UserRole::CAREGIVER->value => app(CaregiverController::class)->Dashboard(),
-            UserRole::FAMILY_MEMBER->value => app(FamilyMemberController::class)->Dashboard(),
+            UserRole::FAMILY_MEMBER->value => app(FamilyMemberController::class)->Dashboard(request()),
             UserRole::SUPERVISOR->value => app(SupervisorController::class)->Dashboard(),
             default => abort(403, 'Unauthorized action.'),
         };
