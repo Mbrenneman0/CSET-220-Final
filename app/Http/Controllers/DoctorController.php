@@ -20,12 +20,19 @@ class DoctorController extends Controller
         return Inertia::render('doctor/Dashboard', ['appointments' => $appointments]);
     }
 
-    public function ViewAppointments()
+    public function ViewAppointments(Appointment $appointment)
     {
         //
     }
 
-    public function CompleteAppointment()
+    public function CreatePrescription(
+        Request $request,
+        Appointment $appointment
+    ) {
+        //
+    }
+
+    public function CompleteAppointment(Appointment $appointment)
     {
         //
     }

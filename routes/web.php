@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CaregiverController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
+use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -57,10 +58,14 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('doctor.')
         ->middleware('role:' . UserRole::DOCTOR->value)
         ->group(function () {
-            Route::inertia('/appointments', 'doctor/Appointments')->name('appointments');
-            Route::inertia('/new-prescription', 'doctor/New-Prescription')->name('new-prescription');
-            Route::inertia('/patient-prescriptions', 'doctor/Patient-Prescriptions')->name('patient-prescriptions');
-            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])
+                ->name('roster');
+            Route::get('/appointments/{appointment}', [DoctorController::class, 'ViewAppointments'])
+                ->name('appointments.show');
+            Route::post('/appointments/{appointment}/prescriptions', [DoctorController::class, 'CreatePrescription'])
+                ->name('appointments.prescriptions.store');
+            Route::patch('/appointments/{appointment}/complete', [DoctorController::class, 'CompleteAppointment'])
+                ->name('appointments.complete');
         });
 
     // supervisor

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import IDataTable from '@/components/IDataTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -17,9 +17,29 @@ const props = defineProps({
     },
 });
 
+const search = ref('');
+
+const filteredAppointments = computed(() => {
+    const term = search.value.trim().toLowerCase();
+
+    if (!term) {
+        return props.appointments;
+    }
+
+    return props.appointments.filter((appointment) =>
+        Object.values(appointment).some((value) =>
+            String(value ?? '').toLowerCase().includes(term),
+        ),
+    );
+});
+
 const upcomingAppointments = computed(() =>
     props.appointments.filter((appointment) => !appointment.completed),
 );
+
+function openAppointment(appointment){
+    
+}
 
 const columns = [
     { key: 'patient_name', label: 'Patient' },
@@ -32,7 +52,27 @@ const columns = [
     <div>
         <p>Upcoming appointments: {{ upcomingAppointments.length }}</p>
         <div class="table-wrapper">
-            <IDataTable :columns="columns" :rows="upcomingAppointments" />
+            <IDataTable 
+                :columns="columns"
+                :rows="upcomingAppointments"
+                @select-row="openAppointment" />
         </div>
+    </div>
+
+    <h2>All Appointments</h2>
+
+    <div class="table-wrapper">
+        <input
+            id="search"
+            v-model="search"
+            type="search"
+            name="search"
+            placeholder="Search appointments"
+        />
+
+        <IDataTable
+            :columns="columns"
+            :rows="filteredAppointments"
+        />
     </div>
 </template>
