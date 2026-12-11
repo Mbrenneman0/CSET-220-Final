@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 
 import IDataTable from '@/components/IDataTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -37,8 +38,12 @@ const upcomingAppointments = computed(() =>
     props.appointments.filter((appointment) => !appointment.completed),
 );
 
-function openAppointment(appointment){
-    
+function openAppointment(appointment) {
+    router.get(
+        `/doctor/appointments/${
+            encodeURIComponent(appointment.id)
+        }`
+    );
 }
 
 const columns = [

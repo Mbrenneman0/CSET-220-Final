@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Carbon\CarbonInterface;
 
 /**
  * @property int $patient_id
@@ -138,6 +139,18 @@ class Patient extends Model
     public function getPatientNameAttribute(): string
     {
         return $this->user->fullName();
+    }
+
+    public function prescriptionOn(
+        CarbonInterface $date
+    ): ?Prescription {
+        return $this->prescriptions
+            ->filter(fn (Prescription $prescription) =>
+                $prescription->date->toDateString()
+                    <= $date->toDateString()
+            )
+            ->sortByDesc(Prescription::DATE)
+            ->first();
     }
 
 }

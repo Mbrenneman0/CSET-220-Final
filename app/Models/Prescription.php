@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $morning_med
  * @property int|null $afternoon_med
  * @property int|null $night_med
- * @property string $date
+ * @property \Carbon\CarbonImmutable $date
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription newModelQuery()
