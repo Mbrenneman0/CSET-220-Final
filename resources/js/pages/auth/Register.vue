@@ -143,7 +143,7 @@ watch(role, async (selectedRole) => {
 
             <div class="grid gap-2">
                 <Label for="role">Role</Label>
-                <select id="role" name="role" v-model="role" required>
+                <select id="role" name="role" v-model="role" :tabindex="6" required>
                     <option value="" disabled>Select a role</option>
                     <option value="patient">Patient</option>
                     <option value="family_member">Family member</option>
@@ -222,7 +222,7 @@ watch(role, async (selectedRole) => {
                     id="password"
                     name="password"
                     required
-                    :tabindex="6"
+                    :tabindex="7"
                     autocomplete="new-password"
                     placeholder="Password"
                     :passwordrules="passwordRules"
@@ -236,7 +236,7 @@ watch(role, async (selectedRole) => {
                     id="password_confirmation"
                     name="password_confirmation"
                     required
-                    :tabindex="7"
+                    :tabindex="8"
                     autocomplete="new-password"
                     placeholder="Confirm password"
                     :passwordrules="passwordRules"
@@ -247,7 +247,7 @@ watch(role, async (selectedRole) => {
             <Button
                 type="submit"
                 class="mt-2 w-full"
-                :tabindex="8"
+                :tabindex="9"
                 :disabled="processing || (role === 'patient' && (!familyCode || generatingFamilyCode))"
                 data-test="register-user-button"
             >
@@ -261,7 +261,7 @@ watch(role, async (selectedRole) => {
             Already have an account?
             <TextLink
                 :href="login()"
-                :tabindex="9"
+                :tabindex="10"
             >
                 Log in
             </TextLink>
