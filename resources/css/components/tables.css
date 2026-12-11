@@ -12,6 +12,9 @@
     width: 100%;
     min-width: 640px;
     border-collapse: collapse;
+    color: #233b4d;
+    font-size: 0.95rem;
+    line-height: 1.5;
 }
 
 .data-table th,
@@ -20,6 +23,9 @@
     text-align: left;
     border-bottom: 1px solid #e3e9ed;
     vertical-align: middle;
+    min-width: 8rem;
+    padding-block: 1rem;
+    overflow-wrap: anywhere;
 }
 
 .data-table th {
@@ -55,4 +61,18 @@
 .patient-link:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 3px;
+}
+
+.data-table td:first-child {
+    min-width: 12rem;
+    color: #1e3a4b;
+    font-weight: 600;
+}
+
+.data-table tbody tr:nth-child(even) {
+    background-color: #f7fafc;
+}
+
+.data-table tbody tr:hover {
+    background-color: #edf4f8;
 }
