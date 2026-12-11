@@ -24,6 +24,14 @@ defineProps<{
     status?: string;
     canResetPassword: boolean;
 }>();
+
+function submitLoginOnEnter(event: KeyboardEvent): void {
+    if (event.repeat || !(event.target instanceof HTMLInputElement)) {
+        return;
+    }
+
+    event.target.form?.requestSubmit();
+}
 </script>
 
 <template>
@@ -56,6 +64,7 @@ defineProps<{
                     :tabindex="1"
                     autocomplete="email"
                     placeholder="email@example.com"
+                    @keydown.enter.prevent="submitLoginOnEnter"
                 />
                 <InputError :message="errors.email" />
             </div>
@@ -69,6 +78,7 @@ defineProps<{
                     :tabindex="2"
                     autocomplete="current-password"
                     placeholder="Password"
+                    @keydown.enter.prevent="submitLoginOnEnter"
                 />
                 <InputError :message="errors.password" />
             </div>

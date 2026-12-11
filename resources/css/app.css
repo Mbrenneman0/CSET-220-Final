@@ -4,32 +4,36 @@
 @import './components/footer.css';
 
 /* General application styling */
-*{
+* {
     margin: 0;
     box-sizing: border-box;
 }
-.page-container{
+
+.page-container {
     display: flex;
     flex-wrap: wrap;
     height: 100%;
 }
-.app-layout{
+
+.app-layout {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
-.main-layout{
+
+.main-layout {
     display: flex;
     flex: 1;
 }
-.main-layout > main{
+
+.main-layout>main {
     flex: 1;
     min-width: 0;
 }
 
-/* Preloaded
-@import 'tailwindcss';
 
+/* preloaded
+@import 'tailwindcss';
 @import 'tw-animate-css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -170,4 +174,4 @@
     body {
         @apply bg-background text-foreground;
     }
-} */
+}*/
