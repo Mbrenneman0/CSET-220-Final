@@ -19,6 +19,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::inertia('/employee-register', 'auth/Employee-Register')->name('employee-register');
     Route::inertia('/pending-approval', 'auth/Pending-Approval')->name('pending-approval');
     Route::inertia('/account-rejected', 'auth/Account-Rejected')->name('account-rejected');
+    Route::get('/family-code', [UserController::class, 'GenerateFamilyCode'])->name('family-code');
 });
 
 // authenticated routes
