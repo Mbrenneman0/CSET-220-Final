@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Patient;
 use App\Models\Employee;
 use App\Models\Care_Activity;
+use App\Models\Appointment;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -86,9 +87,77 @@ class SupervisorController extends Controller
     }
 
 
-    public function ViewAdminReport()
+    public function ViewAdminReport(): Response
     {
-        //
+        $activityStatus = static fn (?Care_Activity $activity, string $field): string =>
+            $activity === null
+                ? 'Not recorded'
+                : ($activity->{$field} ? 'Completed' : 'Not completed');
+
+        $patients = Patient::query()
+            ->with([
+                'user:user_id,first_name,last_name',
+                'care_activities' => fn ($query) => $query
+                    ->whereDate(Care_Activity::DATE, today())
+                    ->orderByDesc('id'),
+                'appointments' => fn ($query) => $query
+                    ->with('doctor.user:user_id,first_name,last_name')
+                    ->whereDate(Appointment::TIME_DATE, today())
+                    ->orderBy(Appointment::TIME_DATE),
+            ])
+            ->orderBy(Patient::GROUP_ID)
+            ->orderBy(Patient::PATIENT_ID)
+            ->get()
+            ->map(function (Patient $patient) use ($activityStatus): array {
+                $activity = $patient->care_activities->first();
+
+                $appointmentStatuses = $patient->appointments
+                    ->map(function (Appointment $appointment): string {
+                        $status = $appointment->completed
+                            ? 'Completed'
+                            : 'Not completed';
+                        $doctorName = trim(
+                            ($appointment->doctor?->user?->first_name ?? '') . ' ' .
+                            ($appointment->doctor?->user?->last_name ?? '')
+                        );
+                        $details = implode(', ', array_filter([
+                            $doctorName !== '' ? $doctorName : null,
+                            $appointment->time_date
+                                ? \Illuminate\Support\Carbon::parse($appointment->time_date)->format('g:i A')
+                                : null,
+                        ]));
+
+                        return $details === ''
+                            ? $status
+                            : "{$status} - {$details}";
+                    })
+                    ->implode('; ');
+
+                return [
+                    'patient_id' => $patient->getKey(),
+                    'group_id' => $patient->group_id === null
+                        ? null
+                        : (int) $patient->group_id,
+                    'name' => trim(
+                        ($patient->user?->first_name ?? '') . ' ' .
+                        ($patient->user?->last_name ?? '')
+                    ),
+                    'morning_med' => $activityStatus($activity, Care_Activity::MORNING_MED),
+                    'afternoon_med' => $activityStatus($activity, Care_Activity::AFTERNOON_MED),
+                    'night_med' => $activityStatus($activity, Care_Activity::NIGHT_MED),
+                    'morning_meal' => $activityStatus($activity, Care_Activity::MORNING_MEAL),
+                    'afternoon_meal' => $activityStatus($activity, Care_Activity::AFTERNOON_MEAL),
+                    'night_meal' => $activityStatus($activity, Care_Activity::NIGHT_MEAL),
+                    'doctor_appointment' => $appointmentStatuses !== ''
+                        ? $appointmentStatuses
+                        : 'No appointment scheduled',
+                ];
+            });
+
+        return Inertia::render('supervisor/Reports', [
+            'patients' => $patients,
+            'reportDate' => today()->toDateString(),
+        ]);
     }
 
     public function ViewPatients()

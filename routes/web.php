@@ -41,7 +41,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::inertia('/payments', 'admin/Payments')->name('payments');
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
-            Route::inertia('/reports', 'admin/Reports')->name('reports');
+            Route::get('/reports', [SupervisorController::class, 'ViewAdminReport'])->name('reports');
             Route::inertia('/roles', 'admin/Roles')->name('roles');
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
 
@@ -72,7 +72,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
-            Route::inertia('/reports', 'supervisor/Reports')->name('reports');
+            Route::get('/reports', [SupervisorController::class, 'ViewAdminReport'])->name('reports');
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
             Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])
                 ->name('accounts.approve');
