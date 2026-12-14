@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
+use App\Models\Employee;
 use App\Models\Roster;
 use App\Models\GeneratedCode;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -51,6 +55,35 @@ class UserController extends Controller
     public function ViewSchedule(Request $request): Response
     {
         $offset = max((int) $request->query('offset', 0), 0);
+        $canCreateRoster = in_array(
+            Auth::user()?->role?->role_name,
+            [UserRole::ADMIN->value, UserRole::SUPERVISOR->value],
+            true,
+        );
+        $rosterStaff = new Collection();
+
+        if ($canCreateRoster) {
+            $rosterStaff = Employee::query()
+                ->with([
+                    'user:user_id,first_name,last_name,role_id',
+                    'user.role:role_id,role_name',
+                ])
+                ->whereHas('user.role', fn ($query) => $query->whereIn('role_name', [
+                    UserRole::SUPERVISOR->value,
+                    UserRole::DOCTOR->value,
+                    UserRole::CAREGIVER->value,
+                ]))
+                ->orderBy(Employee::EMPLOYEE_ID)
+                ->get()
+                ->map(fn (Employee $employee): array => [
+                    'id' => $employee->getKey(),
+                    'name' => trim(
+                        ($employee->user?->first_name ?? '') . ' ' .
+                        ($employee->user?->last_name ?? '')
+                    ),
+                    'role' => $employee->user?->role?->role_name,
+                ]);
+        }
 
         $rosters = Roster::query()
             ->with([
@@ -93,6 +126,21 @@ class UserController extends Controller
         return Inertia::render('shared/Roster', [
             'rosters' => $rosters,
             'hasMore' => $hasMore,
+            'canCreateRoster' => $canCreateRoster,
+            'showCreateRoster' => $canCreateRoster && $request->boolean('create'),
+            'defaultRosterDate' => today()->toDateString(),
+            'supervisors' => $rosterStaff->where('role', UserRole::SUPERVISOR->value)
+                ->map(fn (array $person): array => ['id' => $person['id'], 'name' => $person['name']])
+                ->values()
+                ->all(),
+            'doctors' => $rosterStaff->where('role', UserRole::DOCTOR->value)
+                ->map(fn (array $person): array => ['id' => $person['id'], 'name' => $person['name']])
+                ->values()
+                ->all(),
+            'caregivers' => $rosterStaff->where('role', UserRole::CAREGIVER->value)
+                ->map(fn (array $person): array => ['id' => $person['id'], 'name' => $person['name']])
+                ->values()
+                ->all(),
         ]);
     }
 }

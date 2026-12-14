@@ -7,22 +7,35 @@ use App\Models\Patient;
 use App\Models\Employee;
 use App\Models\Care_Activity;
 use App\Models\Appointment;
+use App\Models\Roster;
+use App\Enums\UserRole;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SupervisorController extends Controller
 {
-    public function Dashboard(): Response
+    public function Dashboard(Request $request): Response
     {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $selectedDate = $validated['date'] ?? today()->toDateString();
+
         $patients = Patient::query()
             ->with([
                 'user:user_id,first_name,last_name,phone_number,DOB',
-                'care_activities' => fn($query) => $query
-                    ->whereDate(Care_Activity::DATE, today())
+                'care_activities' => fn ($query) => $query
+                    ->whereDate(Care_Activity::DATE, $selectedDate)
                     ->orderByDesc('id'),
+                'appointments' => fn ($query) => $query
+                    ->with('doctor.user:user_id,first_name,last_name')
+                    ->whereDate(Appointment::TIME_DATE, $selectedDate)
+                    ->orderBy(Appointment::TIME_DATE),
             ])
             ->orderBy(Patient::GROUP_ID)
             ->orderBy(Patient::PATIENT_ID)
@@ -55,10 +68,24 @@ class SupervisorController extends Controller
                         'night_meal' => $activity->night_meal,
                     ])
                     ->all(),
+                'appointments' => $patient->appointments
+                    ->map(fn (Appointment $appointment): array => [
+                        'id' => (string) $appointment->getKey(),
+                        'completed' => $appointment->completed,
+                        'doctor' => trim(
+                            ($appointment->doctor?->user?->first_name ?? '') . ' ' .
+                            ($appointment->doctor?->user?->last_name ?? '')
+                        ),
+                        'time' => $appointment->time_date
+                            ? \Illuminate\Support\Carbon::parse($appointment->time_date)->format('g:i A')
+                            : null,
+                    ])
+                    ->all(),
             ]);
 
         return Inertia::render('supervisor/Dashboard', [
             'patients' => $patients,
+            'selectedDate' => $selectedDate,
         ]);
     }
 
@@ -67,9 +94,57 @@ class SupervisorController extends Controller
         //
     }
 
-    public function CreateRoster()
+    public function CreateRoster(Request $request): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d', Rule::unique('rosters', Roster::DATE)],
+            'supervisor_id' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'doctor_id' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_1' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_2' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_3' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_4' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+        ]);
+
+        $roleByField = [
+            'supervisor_id' => UserRole::SUPERVISOR->value,
+            'doctor_id' => UserRole::DOCTOR->value,
+            'caregiver_1' => UserRole::CAREGIVER->value,
+            'caregiver_2' => UserRole::CAREGIVER->value,
+            'caregiver_3' => UserRole::CAREGIVER->value,
+            'caregiver_4' => UserRole::CAREGIVER->value,
+        ];
+        $employeeIds = collect(array_keys($roleByField))
+            ->map(fn (string $field) => $validated[$field] ?? null)
+            ->filter()
+            ->unique()
+            ->all();
+        $employees = Employee::query()
+            ->with('user.role')
+            ->whereIn(Employee::EMPLOYEE_ID, $employeeIds)
+            ->get()
+            ->keyBy(Employee::EMPLOYEE_ID);
+        $roleErrors = [];
+
+        foreach ($roleByField as $field => $role) {
+            if (($validated[$field] ?? null) === null) {
+                continue;
+            }
+
+            $employee = $employees->get($validated[$field] ?? null);
+
+            if ($employee?->user?->role?->role_name !== $role) {
+                $roleErrors[$field] = "Select a valid {$role}.";
+            }
+        }
+
+        if ($roleErrors !== []) {
+            throw ValidationException::withMessages($roleErrors);
+        }
+
+        Roster::create($validated);
+
+        return back()->with('success', 'Roster created successfully.');
     }
 
     public function ApproveAccount(User $user)
