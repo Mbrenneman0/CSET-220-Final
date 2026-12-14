@@ -8,6 +8,22 @@
     gap: 12px;
 }
 
+#roster-opts{
+    display: flex;
+    justify-content: space-between;
+}
+
+#roster-opts span{
+    display: flex;
+    justify-content: space-between;
+    height: 2.5rem;
+    width: 20vh;
+}
+
+#create{
+    width: 2.5rem;
+}
+
 .table-wrapper #search {
     align-self: flex-end;
     width: min(100%, 16rem);

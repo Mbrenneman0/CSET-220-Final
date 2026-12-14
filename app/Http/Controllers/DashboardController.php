@@ -12,7 +12,7 @@ class DashboardController extends Controller
         $role = Auth::user()->role->role_name;
 
         return match ($role) {
-            UserRole::ADMIN->value => app(AdminController::class)->Dashboard(),
+            UserRole::ADMIN->value => app(AdminController::class)->Dashboard(request()),
             UserRole::PATIENT->value => app(PatientController::class)->Dashboard(request()),
             UserRole::DOCTOR->value => app(DoctorController::class)->Dashboard(),
             UserRole::CAREGIVER->value => app(CaregiverController::class)->Dashboard(),
