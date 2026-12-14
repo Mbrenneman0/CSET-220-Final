@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * @property string $time_date
+ * @property \Illuminate\Support\Carbon $time_date
  * @property int $doctor_id
  * @property int $patient_id
  * @property int $completed

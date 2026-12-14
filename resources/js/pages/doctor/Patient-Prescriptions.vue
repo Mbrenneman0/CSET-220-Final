@@ -15,7 +15,6 @@ const props = defineProps({
 const search = ref('');
 
 const columns = [
-    { key: 'patient', label: 'Patient' },
     { key: 'date', label: 'Date' },
     { key: 'morning_med', label: 'Morning Medication' },
     { key: 'afternoon_med', label: 'Afternoon Medication' },
