@@ -7,11 +7,15 @@ use App\Models\Patient;
 use App\Models\Employee;
 use App\Models\Care_Activity;
 use App\Models\Appointment;
+use App\Models\Roster;
+use App\Enums\UserRole;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SupervisorController extends Controller
 {
@@ -90,9 +94,57 @@ class SupervisorController extends Controller
         //
     }
 
-    public function CreateRoster()
+    public function CreateRoster(Request $request): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d', Rule::unique('rosters', Roster::DATE)],
+            'supervisor_id' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'doctor_id' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_1' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_2' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_3' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_4' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+        ]);
+
+        $roleByField = [
+            'supervisor_id' => UserRole::SUPERVISOR->value,
+            'doctor_id' => UserRole::DOCTOR->value,
+            'caregiver_1' => UserRole::CAREGIVER->value,
+            'caregiver_2' => UserRole::CAREGIVER->value,
+            'caregiver_3' => UserRole::CAREGIVER->value,
+            'caregiver_4' => UserRole::CAREGIVER->value,
+        ];
+        $employeeIds = collect(array_keys($roleByField))
+            ->map(fn (string $field) => $validated[$field] ?? null)
+            ->filter()
+            ->unique()
+            ->all();
+        $employees = Employee::query()
+            ->with('user.role')
+            ->whereIn(Employee::EMPLOYEE_ID, $employeeIds)
+            ->get()
+            ->keyBy(Employee::EMPLOYEE_ID);
+        $roleErrors = [];
+
+        foreach ($roleByField as $field => $role) {
+            if (($validated[$field] ?? null) === null) {
+                continue;
+            }
+
+            $employee = $employees->get($validated[$field] ?? null);
+
+            if ($employee?->user?->role?->role_name !== $role) {
+                $roleErrors[$field] = "Select a valid {$role}.";
+            }
+        }
+
+        if ($roleErrors !== []) {
+            throw ValidationException::withMessages($roleErrors);
+        }
+
+        Roster::create($validated);
+
+        return back()->with('success', 'Roster created successfully.');
     }
 
     public function ApproveAccount(User $user)
