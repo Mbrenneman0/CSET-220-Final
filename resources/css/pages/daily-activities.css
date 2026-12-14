@@ -11,6 +11,21 @@
     color: #607786;
 }
 
+.daily-appointments {
+    margin-top: 1.5rem;
+}
+
+.daily-appointments h3 {
+    margin: 0;
+    color: #233b4d;
+    font-size: 1.1rem;
+}
+
+.daily-appointment-details {
+    display: grid;
+    gap: 0.2rem;
+}
+
 .daily-activities-list {
     display: grid;
     gap: 0;

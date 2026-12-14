@@ -71,10 +71,14 @@ function formatValue(row, column) {
                             {{ formatValue(row, column) }}
                         </button>
 
-                        <!-- Display all other columns normally -->
-                        <span v-else>
-                            {{ formatValue(row, column) }}
-                        </span>
+                        <slot
+                            v-else
+                            :name="`cell-${column.key}`"
+                            :row="row"
+                            :value="formatValue(row, column)"
+                        >
+                            <span>{{ formatValue(row, column) }}</span>
+                        </slot>
 
                     </td>
                 </tr>

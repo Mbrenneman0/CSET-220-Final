@@ -14,6 +14,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    appointments: {
+        type: Array,
+        default: () => [],
+    },
+    reportDate: {
+        type: String,
+        default: null,
+    },
     readOnly: {
         type: Boolean,
         default: false,
@@ -33,6 +41,9 @@ const tasks = [
 ];
 
 const dailyActivity = computed(() => props.activities[0] ?? null);
+const displayDate = computed(() =>
+    props.reportDate ?? dailyActivity.value?.date ?? 'today',
+);
 
 const activityStatuses = computed(() =>
     tasks.map((task) => {
@@ -88,7 +99,7 @@ function updateActivity(activity, completed) {
             <h2 id="daily-activities-title">Daily Activities</h2>
             <p class="daily-activities-patient">{{ patient.name }}</p>
             <p class="daily-activities-date">
-                {{ dailyActivity?.date ? `For ${dailyActivity.date}` : 'For today' }}
+                For {{ displayDate }}
             </p>
 
             <ul class="daily-activities-list">
@@ -118,6 +129,28 @@ function updateActivity(activity, completed) {
                     </label>
                 </li>
             </ul>
+
+            <section v-if="props.reportDate !== null" class="daily-appointments">
+                <h3>Doctor Appointments</h3>
+                <ul class="daily-activities-list">
+                    <li v-if="props.appointments.length === 0">
+                        <span>Doctor appointment</span>
+                        <span class="daily-activities-status">No appointment scheduled</span>
+                    </li>
+                    <li v-for="appointment in props.appointments" :key="appointment.id">
+                        <span class="daily-appointment-details">
+                            <strong v-if="appointment.doctor">{{ appointment.doctor }}</strong>
+                            <span v-if="appointment.time">{{ appointment.time }}</span>
+                        </span>
+                        <span
+                            class="daily-activities-status"
+                            :class="{ 'is-complete': appointment.completed }"
+                        >
+                            {{ appointment.completed ? 'Completed' : 'Not completed' }}
+                        </span>
+                    </li>
+                </ul>
+            </section>
         </section>
     </div>
 </template>
