@@ -57,7 +57,7 @@ function formatValue(row, column) {
 
             <!-- Table Data -->
             <tbody>
-                <tr v-for="(row, index) in rows" :key="row.patient_id ?? row.id ?? index">
+                <tr v-for="(row, index) in rows" :key="row.id ?? row.patient_id ?? index">
 
                     <td v-for="column in columns" :key="column.key">
 
