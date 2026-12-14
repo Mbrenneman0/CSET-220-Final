@@ -3,25 +3,24 @@ import { reactive } from 'vue';
 
 import '../../../css/layouts/dashboard.css';
 
-defineProps({
-    patients: {
-        type: Array,
-        default: () => [],
-    },
+const props = defineProps({
     medications: {
         type: Array,
         default: () => [],
     },
+    currentMeds: {
+        type: Object,
+        default: () => ({}),
+    },
+    saving: Boolean,
 });
 
 const emit = defineEmits(['create-prescription']);
 
 const form = reactive({
-    patient_id: '',
-    date: '',
-    morning_med: '',
-    afternoon_med: '',
-    night_med: '',
+    morning_med: props.currentMeds?.morning_med ?? null,
+    afternoon_med: props.currentMeds?.afternoon_med ?? null,
+    night_med: props.currentMeds?.night_med ?? null,
     comments: '',
 });
 
@@ -37,47 +36,40 @@ function submitPrescription() {
 </script>
 
 <template>
-    <div>
-        <form class="table-wrapper" @submit.prevent="submitPrescription">
-            <label for="prescription-patient">Patient</label>
-            <select id="prescription-patient" v-model="form.patient_id" required>
-                <option value="" disabled>Select a patient</option>
+    <form class="table-wrapper" @submit.prevent="submitPrescription">
+
+        <template v-for="time in medicationTimes" :key="time.key">
+
+            <label :for="time.key">
+                {{ time.label }}
+            </label>
+
+            <select :id="time.key" v-model="form[time.key]">
+                <option :value="null">None</option>
+
                 <option
-                    v-for="patient in patients"
-                    :key="patient.patient_id"
-                    :value="patient.patient_id"
+                    v-for="medication in medications"
+                    :key="medication.medication_id"
+                    :value="medication.medication_id"
                 >
-                    {{ patient.name }}
+                    {{ medication.medication_name }}
                 </option>
             </select>
 
-            <label for="prescription-date">Date</label>
-            <input id="prescription-date" v-model="form.date" type="date" required />
+        </template>
 
-            <template v-for="time in medicationTimes" :key="time.key">
-                <label :for="time.key">{{ time.label }}</label>
-                <select :id="time.key" v-model="form[time.key]" required>
-                    <option value="" disabled>Select a medication</option>
-                    <option
-                        v-for="medication in medications"
-                        :key="medication.medication_id"
-                        :value="medication.medication_id"
-                    >
-                        {{ medication.medication_name }}
-                    </option>
-                </select>
-            </template>
+        <label for="prescription-comments">Comments</label>
 
-            <label for="prescription-comments">Comments</label>
-            <textarea
-                id="prescription-comments"
-                v-model="form.comments"
-                name="comments"
-                maxlength="2048"
-                required
-            />
+        <textarea
+            id="prescription-comments"
+            v-model="form.comments"
+            maxlength="2048"
+            required
+        />
 
-            <button type="submit">Create Prescription</button>
-        </form>
-    </div>
+        <button type="submit" :disabled="saving">
+            Create Prescription
+        </button>
+
+    </form>
 </template>

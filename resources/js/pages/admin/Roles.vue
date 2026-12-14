@@ -1,6 +1,8 @@
 <script setup>
+import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
+import { CreateUserRole } from '@/actions/App/Http/Controllers/AdminController';
 import DataTable from '@/components/DataTable.vue';
 
 import '../../../css/layouts/dashboard.css';
@@ -12,14 +14,16 @@ const props = defineProps({
     },
 });
 
-const emit = defineEmits(['create-role']);
-
 const search = ref('');
-const roleName = ref('');
+const form = useForm({
+    role_name: '',
+    role_level: null,
+});
 
 const columns = [
     { key: 'role_id', label: 'Role ID' },
     { key: 'role_name', label: 'Role Name' },
+    { key: 'role_level', label: 'Role Level' },
 ];
 
 const filteredRoles = computed(() => {
@@ -37,7 +41,10 @@ const filteredRoles = computed(() => {
 });
 
 function submitRole() {
-    emit('create-role', { role_name: roleName.value.trim() });
+    form.role_name = form.role_name.trim();
+    form.post(CreateUserRole.url(), {
+        onSuccess: () => form.reset(),
+    });
 }
 </script>
 
@@ -47,12 +54,24 @@ function submitRole() {
             <label for="role-name">New role</label>
             <input
                 id="role-name"
-                v-model="roleName"
+                v-model="form.role_name"
                 type="text"
                 name="role_name"
                 required
             />
-            <button type="submit">Add Role</button>
+            <div v-if="form.errors.role_name">{{ form.errors.role_name }}</div>
+            <label for="role-level">Role Level</label>
+            <input
+                id="role-level"
+                v-model.number="form.role_level"
+                type="number"
+                name="role_level"
+                min="0"
+                max="65535"
+                required
+            />
+            <div v-if="form.errors.role_level">{{ form.errors.role_level }}</div>
+            <button type="submit" :disabled="form.processing">Add Role</button>
         </form>
 
         <div class="table-wrapper">

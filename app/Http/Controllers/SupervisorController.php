@@ -40,7 +40,7 @@ class SupervisorController extends Controller
             ->orderBy(Patient::GROUP_ID)
             ->orderBy(Patient::PATIENT_ID)
             ->get()
-            ->map(fn (Patient $patient): array => [
+            ->map(fn(Patient $patient): array => [
                 'id' => $patient->getKey(),
                 'patient_id' => $patient->getKey(),
                 'group_id' => $patient->group_id === null
@@ -48,7 +48,7 @@ class SupervisorController extends Controller
                     : (int) $patient->group_id,
                 'name' => trim(
                     ($patient->user?->first_name ?? '') . ' ' .
-                    ($patient->user?->last_name ?? '')
+                        ($patient->user?->last_name ?? '')
                 ),
                 'phone' => $patient->user?->phone_number,
                 'dob' => $patient->user?->DOB?->format('Y-m-d'),
@@ -56,7 +56,7 @@ class SupervisorController extends Controller
                 'daily_activities' => $patient->care_activities
                     ->take(1)
                     ->values()
-                    ->map(fn (Care_Activity $activity): array => [
+                    ->map(fn(Care_Activity $activity): array => [
                         'date' => $activity->date
                             ? \Illuminate\Support\Carbon::parse($activity->date)->toDateString()
                             : null,
@@ -164,18 +164,18 @@ class SupervisorController extends Controller
 
     public function ViewAdminReport(): Response
     {
-        $activityStatus = static fn (?Care_Activity $activity, string $field): string =>
-            $activity === null
-                ? 'Not recorded'
-                : ($activity->{$field} ? 'Completed' : 'Not completed');
+        $activityStatus = static fn(?Care_Activity $activity, string $field): string =>
+        $activity === null
+            ? 'Not recorded'
+            : ($activity->{$field} ? 'Completed' : 'Not completed');
 
         $patients = Patient::query()
             ->with([
                 'user:user_id,first_name,last_name',
-                'care_activities' => fn ($query) => $query
+                'care_activities' => fn($query) => $query
                     ->whereDate(Care_Activity::DATE, today())
                     ->orderByDesc('id'),
-                'appointments' => fn ($query) => $query
+                'appointments' => fn($query) => $query
                     ->with('doctor.user:user_id,first_name,last_name')
                     ->whereDate(Appointment::TIME_DATE, today())
                     ->orderBy(Appointment::TIME_DATE),
@@ -193,7 +193,7 @@ class SupervisorController extends Controller
                             : 'Not completed';
                         $doctorName = trim(
                             ($appointment->doctor?->user?->first_name ?? '') . ' ' .
-                            ($appointment->doctor?->user?->last_name ?? '')
+                                ($appointment->doctor?->user?->last_name ?? '')
                         );
                         $details = implode(', ', array_filter([
                             $doctorName !== '' ? $doctorName : null,
@@ -215,7 +215,7 @@ class SupervisorController extends Controller
                         : (int) $patient->group_id,
                     'name' => trim(
                         ($patient->user?->first_name ?? '') . ' ' .
-                        ($patient->user?->last_name ?? '')
+                            ($patient->user?->last_name ?? '')
                     ),
                     'morning_med' => $activityStatus($activity, Care_Activity::MORNING_MED),
                     'afternoon_med' => $activityStatus($activity, Care_Activity::AFTERNOON_MED),
@@ -238,27 +238,27 @@ class SupervisorController extends Controller
     public function ViewPatients()
     {
         $patients = Patient::query()
-        ->with('user:user_id,first_name,last_name,email,phone_number,DOB')
-        ->get()
-        ->map(fn (Patient $patient) => [
-            'patient_id' => $patient->patient_id,
-            'name' => trim(
-                ($patient->user?->first_name ?? '') . ' ' .
-                ($patient->user?->last_name ?? '')
-            ),
-            'email' => $patient->user?->email,
-            'phone' => $patient->user?->phone_number,
-            'dob' => $patient->user?->DOB?->format('Y-m-d'),
-            'emergency_contact' => $patient->emergency_contact,
-            'emergency_phone' => $patient->emergency_phone,
-            'admission_date' => $patient->admission_date
-                ? \Illuminate\Support\Carbon::parse($patient->admission_date)->format('Y-m-d')
-                : null,
-        ]);
+            ->with('user:user_id,first_name,last_name,email,phone_number,DOB')
+            ->get()
+            ->map(fn(Patient $patient) => [
+                'patient_id' => $patient->patient_id,
+                'name' => trim(
+                    ($patient->user?->first_name ?? '') . ' ' .
+                        ($patient->user?->last_name ?? '')
+                ),
+                'email' => $patient->user?->email,
+                'phone' => $patient->user?->phone_number,
+                'dob' => $patient->user?->DOB?->format('Y-m-d'),
+                'emergency_contact' => $patient->emergency_contact,
+                'emergency_phone' => $patient->emergency_phone,
+                'admission_date' => $patient->admission_date
+                    ? \Illuminate\Support\Carbon::parse($patient->admission_date)->format('Y-m-d')
+                    : null,
+            ]);
 
-    return Inertia::render('admin/Patients', [
-        'patients' => $patients,
-    ]);
+        return Inertia::render('admin/Patients', [
+            'patients' => $patients,
+        ]);
     }
 
     public function ViewEmployees(): Response
@@ -266,10 +266,11 @@ class SupervisorController extends Controller
         $employees = Employee::query()
             ->with('user.role')
             ->get()
-            ->map(fn (Employee $employee): array => [
+            ->map(fn(Employee $employee): array => [
+                'id' => $employee->getKey(),
                 'name' => trim(
                     ($employee->user?->first_name ?? '') . ' ' .
-                    ($employee->user?->last_name ?? '')
+                        ($employee->user?->last_name ?? '')
                 ),
                 'email' => $employee->user?->email,
                 'phone' => $employee->user?->phone_number,

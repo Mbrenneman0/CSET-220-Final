@@ -5,10 +5,12 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CaregiverController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
+use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\FamilyMemberController;
+use App\Http\Controllers\EmployeeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -49,7 +51,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
             Route::get('/reports', [SupervisorController::class, 'ViewAdminReport'])->name('reports');
-            Route::inertia('/roles', 'admin/Roles')->name('roles');
+            Route::get('/roles', [AdminController::class, 'ViewUserRoles'])->name('roles');
+            Route::post('/create-role', [AdminController::class, 'CreateUserRole'])->name('roles.create');
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
 
             Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])
@@ -57,6 +60,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
 
             Route::post('/accounts/{user}/reject', [SupervisorController::class, 'RejectAccount'])
                 ->name('accounts.reject');
+            Route::patch('/employees/{employee}/salary', [EmployeeController::class, 'UpdateSalary'])->name('employees.salary.update');
         });
 
     // doctor
@@ -64,10 +68,14 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->name('doctor.')
         ->middleware('role:' . UserRole::DOCTOR->value)
         ->group(function () {
-            Route::inertia('/appointments', 'doctor/Appointments')->name('appointments');
-            Route::inertia('/new-prescription', 'doctor/New-Prescription')->name('new-prescription');
-            Route::inertia('/patient-prescriptions', 'doctor/Patient-Prescriptions')->name('patient-prescriptions');
-            Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
+            Route::get('/roster', [UserController::class, 'ViewSchedule'])
+                ->name('roster');
+            Route::get('/appointments/{appointment}', [DoctorController::class, 'ViewAppointments'])
+                ->name('appointments.show');
+            Route::post('/appointments/{appointment}/prescriptions', [DoctorController::class, 'CreatePrescription'])
+                ->name('appointments.prescriptions.store');
+            Route::patch('/appointments/{appointment}/complete', [DoctorController::class, 'CompleteAppointment'])
+                ->name('appointments.complete');
         });
 
     // supervisor
