@@ -5,6 +5,8 @@ import iDataTable from '@/components/IDataTable.vue';
 
 import '../../../css/layouts/dashboard.css';
 import '../../../css/pages/patient-info.css';
+import { useForm } from '@inertiajs/vue3';
+import { UpdateSalary } from '@/actions/App/Http/Controllers/EmployeeController';
 
 const props = defineProps({
     employees: {
@@ -43,6 +45,28 @@ function openEmployee(employee) {
 
 function closeEmployee() {
     selectedEmployee.value = null;
+}
+
+const salaryForm = useForm({ salary: '' });
+const editingSalary = ref(false);
+
+function beginSalaryEdit() {
+    salaryForm.salary = String(selectedEmployee.value.salary ?? '');
+    salaryForm.clearErrors();
+    editingSalary.value = true;
+}
+
+function submitSalary() {
+    salaryForm.patch(UpdateSalary.url(selectedEmployee.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            selectedEmployee.value = {
+                ...selectedEmployee.value,
+                salary: salaryForm.salary,
+            };
+            editingSalary.value = false;
+        },
+    });
 }
 </script>
 
@@ -91,6 +115,40 @@ function closeEmployee() {
                 <p><strong>Role:</strong> {{ selectedEmployee.role }}</p>
                 <p><strong>Salary:</strong> {{ selectedEmployee.salary }}</p>
             </div>
+
+            <button
+                v-if="!editingSalary"
+                type="button"
+                @click="beginSalaryEdit"
+            >
+                Update salary
+            </button>
+
+            <form
+                v-else
+                class="salary-editor"
+                @submit.prevent="submitSalary"
+            >
+                <label for="employee-salary">New salary</label>
+                <input
+                    id="employee-salary"
+                    v-model="salaryForm.salary"
+                    type="number"
+                    min="0"
+                    max="99999999.99"
+                    step="0.01"
+                    required
+                />
+                <p v-if="salaryForm.errors.salary" role="alert">
+                    {{ salaryForm.errors.salary }}
+                </p>
+                <button type="submit" :disabled="salaryForm.processing">
+                    Submit salary change
+                </button>
+                <button type="button" @click="editingSalary = false">
+                    Cancel
+                </button>
+            </form>
         </section>
     </div>
 </template>

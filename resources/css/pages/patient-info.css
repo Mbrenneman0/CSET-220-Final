@@ -82,6 +82,15 @@
     color: #456173;
 }
 
+.salary-editor {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    border-top: 1px solid #e8eeec;
+
+}
+
 @media (max-width: 480px) {
     .patient-info-overlay {
         align-items: flex-end;
