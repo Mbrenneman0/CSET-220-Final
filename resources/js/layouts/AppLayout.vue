@@ -5,6 +5,8 @@
 
     import { Toaster } from 'vue-sonner';
     import 'vue-sonner/style.css';
+
+    import QVC from '../components/QVC.vue';
 </script>
 
 <template>
@@ -30,6 +32,8 @@
             close-button
             :duration="10000"
         />
+
+        <QVC />
     </div>
 
     
