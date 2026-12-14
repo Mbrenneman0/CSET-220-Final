@@ -1,5 +1,6 @@
 <script setup>
     import { Link, usePage } from '@inertiajs/vue3';
+    import { roles as adminRoles } from '@/routes/admin';
 
     const page = usePage();
 
@@ -26,7 +27,7 @@
             <Link v-if="['admin'].includes(role)" :href="payments">Payments</Link>
             <Link v-if="['admin', 'supervisor'].includes(role)" :href="reports">Reports</Link>
             <Link v-if="['admin', 'supervisor'].includes(role)" :href="registrationApproval">Registration Approvals</Link>
-            <Link v-if="['admin'].includes(role)" :href="roles">Roles</Link>
+            <Link v-if="role === 'admin'" :href="adminRoles.url()">Roles</Link>
 
             <form action="/logout" method="POST">
 
