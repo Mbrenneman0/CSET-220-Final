@@ -29,9 +29,13 @@ const props = defineProps({
         default: false,
     },
     saveUrl: String,
+    canComplete: Boolean,
+    completeUrl: String,
 });
 
 const saving = ref(false);
+const showPrescriptionForm = ref(false);
+const completing = ref(false);
 
 function createPrescription(prescription) {
     if (saving.value || !props.canPrescribe || !props.saveUrl) {
@@ -42,8 +46,29 @@ function createPrescription(prescription) {
 
     router.post(props.saveUrl, prescription, {
         preserveScroll: true,
+
+        onSuccess: () => {
+            showPrescriptionForm.value = false;
+        },
+
         onFinish: () => {
             saving.value = false;
+        },
+    });
+}
+
+function completeAppointment() {
+    if (saving.value || completing.value || !props.canPrescribe || !props.saveUrl) {
+        return;
+    }
+
+    completing.value = true;
+
+    router.patch(props.completeUrl, {}, {
+        preserveScroll: true,
+
+        onFinish: () => {
+            completing.value = false;
         },
     });
 }
@@ -63,24 +88,36 @@ function createPrescription(prescription) {
         <PatientPrescriptions
             :prescriptions="prescriptions"
         />
-
+        <p
+            v-for="(message, field) in $page.props.errors"
+            :key="field"
+        >
+            {{ message }}
+        </p>
         <div v-if="canPrescribe">
-            <h2>New Prescription</h2>
+            <button
+                @click="showPrescriptionForm = !showPrescriptionForm"
+            >
+                {{ showPrescriptionForm
+                    ? 'Cancel'
+                    : 'New Prescription' }}
+            </button>
 
             <NewPrescription
-                :key="appointment.time_date"
+                v-if="showPrescriptionForm"
+                :key="appointment.id"
                 :medications="medications"
                 :current-meds="currentMeds"
-                :saving="saving"
+                :saving="saving || completing"
                 @create-prescription="createPrescription"
             />
-
-            <p
-                v-for="(message, field) in $page.props.errors"
-                :key="field"
-            >
-                {{ message }}
-            </p>
         </div>
+        <button
+            v-if="canComplete"
+            :disabled="completing || saving"
+            @click="completeAppointment"
+        >
+            Complete Appointment
+        </button>
     </div>
 </template>

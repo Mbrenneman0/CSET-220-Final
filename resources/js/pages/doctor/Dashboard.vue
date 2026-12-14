@@ -15,6 +15,10 @@ const props = defineProps({
     appointments: {
         type: Array,
         default: () => [],
+        today: {
+            type: String,
+            required: true,
+        },
     },
 });
 
@@ -23,11 +27,20 @@ const search = ref('');
 const filteredAppointments = computed(() => {
     const term = search.value.trim().toLowerCase();
 
+    const selectedDate = ref(props.today);
+
+    const historicalAppointments = computed(() =>
+        props.appointments.filter(appointment =>
+            appointment.completed ||
+            appointment.appointment_date < props.today
+        ).reverse()
+    );
+
     if (!term) {
-        return props.appointments;
+        return historicalAppointments.value;
     }
 
-    return props.appointments.filter((appointment) =>
+    return historicalAppointments.value.filter((appointment) =>
         Object.values(appointment).some((value) =>
             String(value ?? '').toLowerCase().includes(term),
         ),
@@ -35,7 +48,13 @@ const filteredAppointments = computed(() => {
 });
 
 const upcomingAppointments = computed(() =>
-    props.appointments.filter((appointment) => !appointment.completed),
+    props.appointments.filter(appointment =>
+        !appointment.completed &&
+        appointment.appointment_date >= props.today &&
+        appointment.appointment_date >= (
+            selectedDate.value || props.today
+        )
+    )
 );
 
 function openAppointment(appointment) {
@@ -46,38 +65,64 @@ function openAppointment(appointment) {
     );
 }
 
-const columns = [
+const historicalColumns = [
     { key: 'patient_name', label: 'Patient' },
     { key: 'time_date', label: 'Date and Time' },
+    { key: 'comments', label: 'Comments' },
+    { key: 'morning_med', label: 'Morning Medication' },
+    { key: 'afternoon_med', label: 'Afternoon Medication' },
+    { key: 'night_med', label: 'Night Medication' },
     { key: 'completed', label: 'Completed' },
+];
+
+const upcomingColumns = [
+    { key: 'patient_name', label: 'Patient' },
+    { key: 'time_date', label: 'Date and Time' },
 ];
 </script>
 
 <template>
     <div>
-        <p>Upcoming appointments: {{ upcomingAppointments.length }}</p>
+        <h2>Historical Appointments</h2>
+
         <div class="table-wrapper">
-            <IDataTable 
-                :columns="columns"
-                :rows="upcomingAppointments"
-                @select-row="openAppointment" />
+            <input
+                v-model="search"
+                type="search"
+                placeholder="Search appointments"
+            />
+
+            <IDataTable
+                :columns="historicalColumns"
+                :rows="filteredAppointments"
+                @select-row="openAppointment"
+            />
         </div>
-    </div>
 
-    <h2>All Appointments</h2>
+        <h2>Upcoming Appointments</h2>
 
-    <div class="table-wrapper">
+        <label for="appointment-date">
+            Show appointments from:
+        </label>
+
         <input
-            id="search"
-            v-model="search"
-            type="search"
-            name="search"
-            placeholder="Search appointments"
+            id="appointment-date"
+            type="date"
+            v-model="selectedDate"
+            :min="today"
         />
 
-        <IDataTable
-            :columns="columns"
-            :rows="filteredAppointments"
-        />
+        <p>
+            Upcoming appointments:
+            {{ upcomingAppointments.length }}
+        </p>
+
+        <div class="table-wrapper">
+            <IDataTable
+                :columns="upcomingColumns"
+                :rows="upcomingAppointments"
+                @select-row="openAppointment"
+            />
+        </div>
     </div>
 </template>
