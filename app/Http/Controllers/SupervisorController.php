@@ -15,14 +15,23 @@ use Inertia\Response;
 
 class SupervisorController extends Controller
 {
-    public function Dashboard(): Response
+    public function Dashboard(Request $request): Response
     {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $selectedDate = $validated['date'] ?? today()->toDateString();
+
         $patients = Patient::query()
             ->with([
                 'user:user_id,first_name,last_name,phone_number,DOB',
                 'care_activities' => fn ($query) => $query
-                    ->whereDate(Care_Activity::DATE, today())
+                    ->whereDate(Care_Activity::DATE, $selectedDate)
                     ->orderByDesc('id'),
+                'appointments' => fn ($query) => $query
+                    ->with('doctor.user:user_id,first_name,last_name')
+                    ->whereDate(Appointment::TIME_DATE, $selectedDate)
+                    ->orderBy(Appointment::TIME_DATE),
             ])
             ->orderBy(Patient::GROUP_ID)
             ->orderBy(Patient::PATIENT_ID)
@@ -55,10 +64,24 @@ class SupervisorController extends Controller
                         'night_meal' => $activity->night_meal,
                     ])
                     ->all(),
+                'appointments' => $patient->appointments
+                    ->map(fn (Appointment $appointment): array => [
+                        'id' => (string) $appointment->getKey(),
+                        'completed' => $appointment->completed,
+                        'doctor' => trim(
+                            ($appointment->doctor?->user?->first_name ?? '') . ' ' .
+                            ($appointment->doctor?->user?->last_name ?? '')
+                        ),
+                        'time' => $appointment->time_date
+                            ? \Illuminate\Support\Carbon::parse($appointment->time_date)->format('g:i A')
+                            : null,
+                    ])
+                    ->all(),
             ]);
 
         return Inertia::render('supervisor/Dashboard', [
             'patients' => $patients,
+            'selectedDate' => $selectedDate,
         ]);
     }
 
