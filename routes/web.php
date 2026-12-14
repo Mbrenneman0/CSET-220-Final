@@ -6,6 +6,9 @@ use App\Http\Controllers\CaregiverController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\PatientController;
+use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\FamilyMemberController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -105,6 +108,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->middleware('role:' . UserRole::FAMILY_MEMBER->value)
         ->group(function () {
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
+            Route::post('/patient-lookup', [FamilyMemberController::class, 'LookupPatient'])->name('patient-lookup');
         });
 
     // shared pages
