@@ -29,6 +29,9 @@ Route::prefix('auth')->name('auth.')->group(function () {
 Route::middleware(['auth', 'approved', 'verified'])->group(function () {
     // dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/roster', [SupervisorController::class, 'CreateRoster'])
+        ->middleware('role:' . UserRole::ADMIN->value . ',' . UserRole::SUPERVISOR->value)
+        ->name('roster.create');
 
     // admin
     Route::prefix('admin')
@@ -38,7 +41,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::inertia('/doctor-appointments', 'admin/Doctor-Appointments')->name('doctor-appointments');
             Route::inertia('/employee-salary', 'admin/Employee-Salary')->name('employee-salary');
             Route::get('/employees', [SupervisorController::class, 'ViewEmployees'])->name('employees');
-            Route::inertia('/new-roster', 'admin/New-Roster')->name('new-roster');
+            Route::get('/new-roster', fn () => to_route('admin.roster', ['create' => 1]))
+                ->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
             Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
             Route::inertia('/payments', 'admin/Payments')->name('payments');

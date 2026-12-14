@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 import DataTable from '@/components/DataTable.vue';
+import NewRoster from '@/pages/admin/New-Roster.vue';
 
 import '../../../css/layouts/dashboard.css';
 
@@ -15,12 +16,37 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    canCreateRoster: {
+        type: Boolean,
+        default: false,
+    },
+    showCreateRoster: {
+        type: Boolean,
+        default: false,
+    },
+    defaultRosterDate: {
+        type: String,
+        default: '',
+    },
+    supervisors: {
+        type: Array,
+        default: () => [],
+    },
+    doctors: {
+        type: Array,
+        default: () => [],
+    },
+    caregivers: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const search = ref('');
 const loading = ref(false);
 const loadedRosters = ref([...props.rosters]);
 const hasMore = ref(props.hasMore);
+const createRosterOpen = ref(props.showCreateRoster);
 
 const columns = [
     { key: 'date', label: 'Date' },
@@ -78,17 +104,37 @@ function loadMore() {
 <template>
     <div>
         <div class="table-wrapper">
-            <input
-                id="search"
-                v-model="search"
-                type="search"
-                name="search"
-                placeholder="Search rosters"
-            />
+            <div id="roster-opts">
+                <button
+                    v-if="props.canCreateRoster"
+                    id="create"
+                    type="button"
+                    aria-label="Create roster"
+                    title="Create roster"
+                    @click="createRosterOpen = true"
+                >
+                    &#128203;
+                </button>
+                <input
+                    id="search"
+                    v-model="search"
+                    type="search"
+                    name="search"
+                    placeholder="Search rosters"
+                />
+            </div>
             <DataTable :columns="columns" :rows="filteredRosters" />
             <button v-if="hasMore" type="button" :disabled="loading" @click="loadMore">
                 {{ loading ? 'Loading...' : 'Load More' }}
             </button>
         </div>
+        <NewRoster
+            v-if="createRosterOpen"
+            :default-date="props.defaultRosterDate"
+            :supervisors="props.supervisors"
+            :doctors="props.doctors"
+            :caregivers="props.caregivers"
+            @close="createRosterOpen = false"
+        />
     </div>
 </template>

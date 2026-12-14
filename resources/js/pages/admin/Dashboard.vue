@@ -115,19 +115,12 @@ function selectDate() {
         />
         <div class="table-wrapper">
             <div id="roster-opts">
-                <span>
-                    <input
-                        id="create"
-                        type="button"
-                        value="&#128203;"
-                    />
-                    <input
-                        id="roster-date"
-                        v-model="date"
-                        type="date"
-                        @change="selectDate"
-                    />
-                </span>
+                <input
+                    id="roster-date"
+                    v-model="date"
+                    type="date"
+                    @change="selectDate"
+                />
                 <input
                     id="search"
                     v-model="search"
