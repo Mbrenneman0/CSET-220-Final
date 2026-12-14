@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\FamilyMemberController;
+use App\Http\Controllers\EmployeeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
 
             Route::post('/accounts/{user}/reject', [SupervisorController::class, 'RejectAccount'])
                 ->name('accounts.reject');
+            Route::patch('/employees/{employee}/salary', [EmployeeController::class, 'UpdateSalary'])->name('employees.salary.update');
         });
 
     // doctor
