@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $role_id
  * @property string $role_name
+ * @property int $role_level
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role newQuery()
@@ -26,6 +27,7 @@ class Role extends Model
     */
     public const ROLE_ID = 'role_id';
     public const ROLE_NAME = 'role_name';
+    public const ROLE_LEVEL = 'role_level';
 
     protected $table = 'roles';
 
@@ -33,11 +35,11 @@ class Role extends Model
 
     protected $fillable = [
         self::ROLE_NAME,
+        self::ROLE_LEVEL,
     ];
 
     public function users()
     {
         return $this->hasMany(User::class, self::ROLE_ID, User::ROLE_ID);
     }
-
 }

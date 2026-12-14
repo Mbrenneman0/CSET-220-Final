@@ -49,7 +49,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
             Route::get('/reports', [SupervisorController::class, 'ViewAdminReport'])->name('reports');
-            Route::inertia('/roles', 'admin/Roles')->name('roles');
+            Route::get('/roles', [AdminController::class, 'ViewUserRoles'])->name('roles');
+            Route::post('/create-role', [AdminController::class, 'CreateUserRole'])->name('roles.create');
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
 
             Route::post('/accounts/{user}/approve', [SupervisorController::class, 'ApproveAccount'])
