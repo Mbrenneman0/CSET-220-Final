@@ -58,7 +58,12 @@ function createPrescription(prescription) {
 }
 
 function completeAppointment() {
-    if (saving.value || completing.value || !props.canPrescribe || !props.saveUrl) {
+    if (
+        saving.value ||
+        completing.value ||
+        !props.canComplete ||
+        !props.completeUrl
+    ) {
         return;
     }
 
@@ -82,6 +87,11 @@ function completeAppointment() {
 
         <p>Name: {{ appointment.patient_name }}</p>
         <p>Appointment: {{ appointment.time_date }}</p>
+
+        <p>
+            Appointment comments:
+            {{ appointment.comments || 'No comments recorded.' }}
+        </p>
 
         <h2>Prescription History</h2>
 

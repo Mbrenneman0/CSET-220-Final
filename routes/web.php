@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\FamilyMemberController;
 use App\Http\Controllers\EmployeeController;
@@ -45,7 +46,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::get('/new-roster', fn() => to_route('admin.roster', ['create' => 1]))
                 ->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
-            Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
+            Route::get('/patients', [EmployeeController::class, 'ViewPatientInformation'])
+                ->name('patients');
             Route::inertia('/payments', 'admin/Payments')->name('payments');
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
@@ -75,6 +77,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
                 ->name('appointments.prescriptions.store');
             Route::patch('/appointments/{appointment}/complete', [DoctorController::class, 'CompleteAppointment'])
                 ->name('appointments.complete');
+            Route::get('/patients', [EmployeeController::class, 'ViewPatientInformation'])
+                ->name('patients');
         });
 
     // supervisor
@@ -83,7 +87,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->middleware('role:' . UserRole::SUPERVISOR->value)
         ->group(function () {
             Route::get('/employees', [SupervisorController::class, 'ViewEmployees'])->name('employees');
-            Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
+            Route::get('/patients', [EmployeeController::class, 'ViewPatientInformation'])
+                ->name('patients');
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
             Route::get('/reports', [SupervisorController::class, 'ViewAdminReport'])->name('reports');
@@ -103,6 +108,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::post('/patients/{patient}/activities', [CaregiverController::class, 'MarkActivity'])
                 ->name('patients.activities.mark');
             Route::get('/roster', [UserController::class, 'ViewSchedule'])->name('roster');
+            Route::get('/patients', [EmployeeController::class, 'ViewPatientInformation'])
+                ->name('patients');
         });
 
     // patient

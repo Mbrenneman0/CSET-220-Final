@@ -13,6 +13,7 @@ class AppointmentFactory extends Factory
 {
     public function definition(): array
     {
+        $comments = require database_path('data/AppointmentComments.php');
         return [
             Appointment::PATIENT_ID => Patient::factory(),
 
@@ -37,6 +38,7 @@ class AppointmentFactory extends Factory
                     $attributes[Appointment::TIME_DATE]
                 )->isPast() && fake()->boolean(90);
             },
+            Appointment::COMMENTS => fake()->randomElement($comments),
         ];
     }
 
