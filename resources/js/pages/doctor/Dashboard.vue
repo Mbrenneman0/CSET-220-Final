@@ -15,19 +15,18 @@ const props = defineProps({
     appointments: {
         type: Array,
         default: () => [],
-        today: {
-            type: String,
-            required: true,
-        },
+    },
+    today: {
+        type: String,
+        required: true,
     },
 });
 
 const search = ref('');
+const selectedDate = ref(props.today);
 
 const filteredAppointments = computed(() => {
     const term = search.value.trim().toLowerCase();
-
-    const selectedDate = ref(props.today);
 
     const historicalAppointments = computed(() =>
         props.appointments.filter(appointment =>
