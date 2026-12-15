@@ -42,7 +42,7 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
             Route::inertia('/doctor-appointments', 'admin/Doctor-Appointments')->name('doctor-appointments');
             Route::inertia('/employee-salary', 'admin/Employee-Salary')->name('employee-salary');
             Route::get('/employees', [SupervisorController::class, 'ViewEmployees'])->name('employees');
-            Route::get('/new-roster', fn () => to_route('admin.roster', ['create' => 1]))
+            Route::get('/new-roster', fn() => to_route('admin.roster', ['create' => 1]))
                 ->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
             Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
