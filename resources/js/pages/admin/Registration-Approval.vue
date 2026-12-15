@@ -1,11 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 
 import DataTable from '@/components/DataTable.vue';
 import { approve, reject } from '@/routes/admin/accounts';
 
 import '../../../css/layouts/dashboard.css';
+import '../../../css/pages/patient-info.css';
 
 const props = defineProps({
     applicants: {
@@ -67,11 +68,6 @@ const rejectedApplicants = computed(() =>
     filterApplicants(false, rejectedSearch.value),
 );
 
-const approveApplicant = (applicant) => {
-    router.post(approve.url(applicant.id), {}, {
-        preserveScroll: true,
-    });
-};
 
 const rejectApplicant = (applicant) => {
     router.post(reject.url(applicant.id), {}, {
@@ -79,6 +75,46 @@ const rejectApplicant = (applicant) => {
     });
 };
 
+const selectedApplicant = ref(null);
+const approvalForm = useForm({ salary: '' });
+
+const employeeRoles = ['doctor', 'supervisor', 'caregiver'];
+
+const requiresSalary = computed(() =>
+    employeeRoles.includes(selectedApplicant.value?.role ?? ''),
+);
+
+function openApproval(applicant) {
+    selectedApplicant.value = applicant;
+    approvalForm.reset();
+    approvalForm.clearErrors();
+}
+
+function closeApproval() {
+    if (approvalForm.processing) {
+        return;
+    }
+
+    selectedApplicant.value = null;
+    approvalForm.reset();
+    approvalForm.clearErrors();
+}
+
+function confirmApproval() {
+    if (!selectedApplicant.value) {
+        return;
+    }
+
+    approvalForm
+        .transform((data) => requiresSalary.value ? data : {})
+        .post(approve.url(selectedApplicant.value.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                selectedApplicant.value = null;
+                approvalForm.reset();
+            },
+        });
+}
 
 </script>
 
@@ -98,7 +134,7 @@ const rejectApplicant = (applicant) => {
                 <template #cell-actions="{ row }">
                     <button
                         type="button"
-                        @click="approveApplicant(row)"
+                        @click="openApproval(row)"
                     >
                         Approve
                     </button>
@@ -112,6 +148,65 @@ const rejectApplicant = (applicant) => {
                 </template>
             </DataTable>
         </div>
+    </div>
+
+    <div
+        v-if="selectedApplicant"
+        class="patient-info-overlay"
+        @click.self="closeApproval"
+    >
+        <section
+            class="patient-info-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="approval-dialog-title"
+        >
+            <button
+                type="button"
+                class="close-button"
+                aria-label="Close approval dialog"
+                :disabled="approvalForm.processing"
+                @click="closeApproval"
+            >
+                &times;
+            </button>
+
+            <h2 id="approval-dialog-title">Confirm account approval</h2>
+
+            <div class="patient-info-details">
+                <p><strong>Name:</strong><span>{{ selectedApplicant.name }}</span></p>
+                <p><strong>Role:</strong><span>{{ selectedApplicant.role }}</span></p>
+            </div>
+
+            <form class="salary-editor" @submit.prevent="confirmApproval">
+                <div v-if="requiresSalary" class="grid gap-2">
+                    <label for="approval-salary">Salary</label>
+                    <input
+                        id="approval-salary"
+                        v-model="approvalForm.salary"
+                        type="number"
+                        min="0"
+                        max="99999999.99"
+                        step="0.01"
+                        required
+                    />
+                    <p v-if="approvalForm.errors.salary" role="alert">
+                        {{ approvalForm.errors.salary }}
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    :disabled="approvalForm.processing"
+                    @click="closeApproval"
+                >
+                    Cancel
+                </button>
+                <button type="submit" :disabled="approvalForm.processing">
+                    Confirm
+                </button>
+            </form>
+        </section>
     </div>
 
     <div>

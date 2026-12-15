@@ -16,6 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 class SupervisorController extends Controller
 {
@@ -29,10 +30,10 @@ class SupervisorController extends Controller
         $patients = Patient::query()
             ->with([
                 'user:user_id,first_name,last_name,phone_number,DOB',
-                'care_activities' => fn ($query) => $query
+                'care_activities' => fn($query) => $query
                     ->whereDate(Care_Activity::DATE, $selectedDate)
                     ->orderByDesc('id'),
-                'appointments' => fn ($query) => $query
+                'appointments' => fn($query) => $query
                     ->with('doctor.user:user_id,first_name,last_name')
                     ->whereDate(Appointment::TIME_DATE, $selectedDate)
                     ->orderBy(Appointment::TIME_DATE),
@@ -69,12 +70,12 @@ class SupervisorController extends Controller
                     ])
                     ->all(),
                 'appointments' => $patient->appointments
-                    ->map(fn (Appointment $appointment): array => [
+                    ->map(fn(Appointment $appointment): array => [
                         'id' => (string) $appointment->getKey(),
                         'completed' => $appointment->completed,
                         'doctor' => trim(
                             ($appointment->doctor?->user?->first_name ?? '') . ' ' .
-                            ($appointment->doctor?->user?->last_name ?? '')
+                                ($appointment->doctor?->user?->last_name ?? '')
                         ),
                         'time' => $appointment->time_date
                             ? \Illuminate\Support\Carbon::parse($appointment->time_date)->format('g:i A')
@@ -115,7 +116,7 @@ class SupervisorController extends Controller
             'caregiver_4' => UserRole::CAREGIVER->value,
         ];
         $employeeIds = collect(array_keys($roleByField))
-            ->map(fn (string $field) => $validated[$field] ?? null)
+            ->map(fn(string $field) => $validated[$field] ?? null)
             ->filter()
             ->unique()
             ->all();
@@ -147,12 +148,36 @@ class SupervisorController extends Controller
         return back()->with('success', 'Roster created successfully.');
     }
 
-    public function ApproveAccount(User $user)
+
+    public function ApproveAccount(Request $request, User $user): RedirectResponse
     {
-        $user->update(['is_approved' => true]);
+        $employeeRoles = [
+            UserRole::DOCTOR->value,
+            UserRole::SUPERVISOR->value,
+            UserRole::CAREGIVER->value,
+        ];
+
+        $isEmployee = in_array($user->role->role_name, $employeeRoles, true);
+
+        $validated = $request->validate([
+            'salary' => $isEmployee
+                ? ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99']
+                : ['prohibited'],
+        ]);
+
+        DB::transaction(function () use ($user, $isEmployee, $validated): void {
+            if ($isEmployee) {
+                $user->employee()->firstOrCreate([], [
+                    Employee::SALARY => $validated['salary'],
+                ]);
+            }
+
+            $user->update([User::IS_APPROVED => true]);
+        });
 
         return back()->with('success', 'User account approved successfully.');
     }
+
 
     public function RejectAccount(User $user)
     {
