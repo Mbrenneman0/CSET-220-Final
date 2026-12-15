@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 
+import NewPayment from '@/pages/admin/New-Payment.vue';
 import DataTable from '@/components/DataTable.vue';
 
 import '../../../css/layouts/dashboard.css';
@@ -10,9 +11,18 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    patients: {
+        type: Array,
+        default: () => [],
+    },
+    defaultPaymentDate: {
+        type: String,
+        required: true,
+    },
 });
 
 const search = ref('');
+const createPaymentOpen = ref(false);
 
 const columns = [
     { key: 'payment_id', label: 'Payment ID' },
@@ -39,14 +49,31 @@ const filteredPayments = computed(() => {
 <template>
     <div>
         <div class="table-wrapper">
-            <input
-                id="search"
-                v-model="search"
-                type="search"
-                name="search"
-                placeholder="Search payments"
-            />
+            <div id="roster-opts">
+                <button
+                    id="create"
+                    type="button"
+                    aria-label="Create payment"
+                    title="Create payment"
+                    @click="createPaymentOpen = true"
+                >
+                    +
+                </button>
+                <input
+                    id="search"
+                    v-model="search"
+                    type="search"
+                    name="search"
+                    placeholder="Search payments"
+                />
+            </div>
             <DataTable :columns="columns" :rows="filteredPayments" />
         </div>
+        <NewPayment
+            v-if="createPaymentOpen"
+            :patients="props.patients"
+            :default-date="props.defaultPaymentDate"
+            @close="createPaymentOpen = false"
+        />
     </div>
 </template>

@@ -46,7 +46,8 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
                 ->name('new-roster');
             Route::inertia('/patient-info', 'admin/Patient-Info')->name('patient-info');
             Route::get('/patients', [SupervisorController::class, 'ViewPatients'])->name('patients');
-            Route::inertia('/payments', 'admin/Payments')->name('payments');
+            Route::get('/payments', [AdminController::class, 'ViewPayments'])->name('payments');
+            Route::post('/payments', [AdminController::class, 'MakePayment'])->name('payments.create');
             Route::get('/registration-approval', [SupervisorController::class, 'RegistrationApprovals'])
                 ->name('registration-approval');
             Route::get('/reports', [SupervisorController::class, 'ViewAdminReport'])->name('reports');

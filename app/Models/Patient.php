@@ -119,12 +119,19 @@ class Patient extends Model
             $total += (int)(self::MEDICATION_COST * $presciption->durationInMonths() * $presciption->number_of_meds());
         }
         $total += self::DAILY_RATE * $this->daysAdmitted();
-        $total += self::APPOINTMENT_COST * $this->appointments()->where(Appointment::COMPLETED, true)->count();
+        $completedAppointmentsCount = array_key_exists('completed_appointments_count', $this->attributes)
+            ? (int) $this->attributes['completed_appointments_count']
+            : $this->appointments()->where(Appointment::COMPLETED, true)->count();
+        $total += self::APPOINTMENT_COST * $completedAppointmentsCount;
         return $total;
     }
 
     public function totalPaid(): float
     {
+        if (array_key_exists('payments_sum_payment_amount', $this->attributes)) {
+            return (float) ($this->attributes['payments_sum_payment_amount'] ?? 0);
+        }
+
         return (float) $this->payments()->sum(Payment::PAYMENT_AMOUNT);
     }
 

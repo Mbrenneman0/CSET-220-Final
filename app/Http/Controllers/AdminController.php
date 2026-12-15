@@ -6,9 +6,11 @@ use Inertia\Inertia;
 use App\Models\Patient;
 use App\Models\Care_Activity;
 use App\Models\Appointment;
+use App\Models\Payment;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 use Inertia\Response;
 
 class AdminController extends Controller
@@ -103,14 +105,79 @@ class AdminController extends Controller
         //
     }
 
-    public function ViewPayments()
+    public function ViewPayments(): Response
     {
-        //
+        $payments = Payment::query()
+            ->select([
+                Payment::PAYMENT_ID,
+                Payment::PATIENT_ID,
+                Payment::PAYMENT_AMOUNT,
+                Payment::DATE,
+            ])
+            ->with([
+                'patient:' . Patient::PATIENT_ID,
+                'patient.user:user_id,first_name,last_name',
+            ])
+            ->orderByDesc(Payment::DATE)
+            ->orderByDesc(Payment::PAYMENT_ID)
+            ->get()
+            ->map(fn(Payment $payment): array => [
+                'payment_id' => $payment->getKey(),
+                'patient' => $payment->patient?->user?->fullName(),
+                'payment_amount' => $payment->payment_amount,
+                'date' => $payment->date
+                    ? \Illuminate\Support\Carbon::parse($payment->date)->toDateString()
+                    : null,
+            ]);
+
+        $patients = Patient::query()
+            ->with([
+                'user:user_id,first_name,last_name',
+                'prescriptions',
+            ])
+            ->withCount([
+                'appointments as completed_appointments_count' => fn($query) =>
+                    $query->where(Appointment::COMPLETED, true),
+            ])
+            ->withSum('payments', Payment::PAYMENT_AMOUNT)
+            ->orderBy(Patient::PATIENT_ID)
+            ->get()
+            ->map(fn(Patient $patient): array => [
+                'id' => $patient->getKey(),
+                'name' => $patient->user?->fullName(),
+                'outstanding_balance' => $patient->outstandingBalance(),
+            ]);
+
+        return Inertia::render('admin/Payments', [
+            'payments' => $payments,
+            'patients' => $patients,
+            'defaultPaymentDate' => today()->toDateString(),
+        ]);
     }
 
-    public function MakePayment()
+    public function MakePayment(Request $request): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            Payment::PATIENT_ID => [
+                'required',
+                'integer',
+                Rule::exists('patients', Patient::PATIENT_ID),
+            ],
+            Payment::PAYMENT_AMOUNT => [
+                'required',
+                'numeric',
+                'gt:0',
+                'decimal:0,2',
+                'max:999999.99',
+            ],
+            Payment::DATE => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        Payment::create($validated);
+
+        return redirect()
+            ->route('admin.payments')
+            ->with('success', 'Payment recorded successfully.');
     }
 
     public function CreateUserRole(Request $request): RedirectResponse
