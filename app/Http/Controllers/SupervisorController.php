@@ -162,22 +162,28 @@ class SupervisorController extends Controller
     }
 
 
-    public function ViewAdminReport(): Response
+    public function ViewAdminReport(Request $request): Response
     {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
         $activityStatus = static fn(?Care_Activity $activity, string $field): string =>
         $activity === null
             ? 'Not recorded'
             : ($activity->{$field} ? 'Completed' : 'Not completed');
 
+        $selectedDate = $validated['date'] ?? today()->toDateString();
+
         $patients = Patient::query()
             ->with([
                 'user:user_id,first_name,last_name',
                 'care_activities' => fn($query) => $query
-                    ->whereDate(Care_Activity::DATE, today())
+                    ->whereDate(Care_Activity::DATE, $selectedDate)
                     ->orderByDesc('id'),
                 'appointments' => fn($query) => $query
                     ->with('doctor.user:user_id,first_name,last_name')
-                    ->whereDate(Appointment::TIME_DATE, today())
+                    ->whereDate(Appointment::TIME_DATE, $selectedDate)
                     ->orderBy(Appointment::TIME_DATE),
             ])
             ->orderBy(Patient::GROUP_ID)
@@ -231,7 +237,7 @@ class SupervisorController extends Controller
 
         return Inertia::render('supervisor/Reports', [
             'patients' => $patients,
-            'reportDate' => today()->toDateString(),
+            'reportDate' => $selectedDate,
         ]);
     }
 
