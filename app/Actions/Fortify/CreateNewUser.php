@@ -132,7 +132,7 @@ class CreateNewUser implements CreatesNewUsers
 
         $message = 'Account created successfully!';
 
-        if ($input['family_code'] !== null) {
+        if (isset($input['family_code'])) {
             $message .= " Save your family code: {$input['family_code']}";
         }
 
