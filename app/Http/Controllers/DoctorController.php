@@ -22,22 +22,41 @@ class DoctorController extends Controller
             Appointment::DOCTOR_ID,
             Auth::id()
         )
-            ->with('patient.user')
+            ->with([
+                'patient.user',
+                'patient.prescriptions.morningMed',
+                'patient.prescriptions.afternoonMed',
+                'patient.prescriptions.nightMed',
+            ])
             ->orderBy(Appointment::TIME_DATE)
             ->get()
-            ->map(fn (Appointment $appointment) => [
-                'id' => $appointment->getRawOriginal(
-                    Appointment::TIME_DATE
-                ),
-                ...$appointment->only([
-                    'patient_name',
-                    Appointment::TIME_DATE,
-                    Appointment::COMPLETED,
-                ]),
-            ]);
+            ->map(function (Appointment $appointment) {
+                $prescription = $appointment->patient
+                    ->prescriptionOn($appointment->time_date);
+                return [
+                    'id' => $appointment->getRawOriginal(
+                        Appointment::TIME_DATE
+                    ),
+                    ...$appointment->only([
+                        'patient_name',
+                        Appointment::TIME_DATE,
+                        Appointment::COMPLETED,
+                    ]),
+                    'appointment_date' => $appointment->time_date
+                        ->toDateString(),
+                    'morning_med' =>
+                        $prescription?->morningMed?->medication_name ?? 'None',
+                    'afternoon_med' =>
+                        $prescription?->afternoonMed?->medication_name ?? 'None',
+                    'night_med' =>
+                        $prescription?->nightMed?->medication_name ?? 'None',
+                    'comments' => $appointment->comments,
+                ];
+            });
 
         return Inertia::render('doctor/Dashboard', [
             'appointments' => $appointments,
+            'today' => today()->toDateString(),
         ]);
     }
 
@@ -87,6 +106,7 @@ class DoctorController extends Controller
                 'time_date' => $appointment->time_date
                     ->format('Y-m-d g:i A'),
                 'completed' => $appointment->completed,
+                'comments' => $appointment->comments,
             ],
 
             'prescriptions' => $prescriptions->map(

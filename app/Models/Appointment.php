@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $doctor_id
  * @property int $patient_id
  * @property int $completed
+ * @property string $comments
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment newModelQuery()
@@ -37,6 +38,7 @@ class Appointment extends Model
     public const PATIENT_ID = 'patient_id';
     public const TIME_DATE = 'time_date';
     public const COMPLETED = 'completed';
+    public const COMMENTS = 'comments';
 
     public $table = 'appointments';
 
