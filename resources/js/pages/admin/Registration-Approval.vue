@@ -1,12 +1,26 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 
 import DataTable from '@/components/DataTable.vue';
 import { approve, reject } from '@/routes/admin/accounts';
 
 import '../../../css/layouts/dashboard.css';
 import '../../../css/pages/patient-info.css';
+
+import {
+    approve as adminApprove,
+    reject as adminReject,
+} from '@/routes/admin/accounts';
+import {
+    approve as supervisorApprove,
+    reject as supervisorReject,
+} from '@/routes/supervisor/accounts';
+
+const role = usePage().props.auth.user.role.role_name;
+
+const approveRoute = role === 'admin' ? adminApprove : supervisorApprove;
+const rejectRoute = role === 'admin' ? adminReject : supervisorReject;
 
 const props = defineProps({
     applicants: {
@@ -70,7 +84,7 @@ const rejectedApplicants = computed(() =>
 
 
 const rejectApplicant = (applicant) => {
-    router.post(reject.url(applicant.id), {}, {
+    router.post(rejectRoute.url(applicant.id), {}, {
         preserveScroll: true,
     });
 };
@@ -107,7 +121,7 @@ function confirmApproval() {
 
     approvalForm
         .transform((data) => requiresSalary.value ? data : {})
-        .post(approve.url(selectedApplicant.value.id), {
+        .post(approveRoute.url(selectedApplicant.value.id), {
             preserveScroll: true,
             onSuccess: () => {
                 selectedApplicant.value = null;
