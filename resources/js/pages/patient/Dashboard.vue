@@ -25,6 +25,10 @@ const props = defineProps({
         type: Object,
         default: null,
     },
+    prescribedMedications: {
+        type: Object,
+        default: () => ({}),
+    },
     appointments: {
         type: Array,
         default: () => [],
@@ -59,7 +63,7 @@ const rows = computed(() => {
         status: props.dailyActivity
             ? (props.dailyActivity[task.key] ? 'Completed' : 'Not completed')
             : 'Not recorded',
-        details: '',
+        details: props.prescribedMedications[task.key] ?? '',
     }));
 
     if (props.appointments.length === 0) {
