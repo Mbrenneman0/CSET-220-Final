@@ -126,9 +126,10 @@ function submitRoster() {
                         <select
                             :id="slot.key"
                             v-model="form[slot.key]"
+                            required
                             :aria-invalid="Boolean(form.errors[slot.key])"
                         >
-                            <option value="">No caregiver assigned</option>
+                            <option value="" disabled>Select a caregiver</option>
                             <option v-for="person in props.caregivers" :key="person.id" :value="person.id">
                                 {{ person.name }}
                             </option>

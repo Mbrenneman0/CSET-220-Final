@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Patient;
 use App\Models\Employee;
+use App\Models\Care_Group;
 use App\Models\Care_Activity;
 use App\Models\Appointment;
 use App\Models\Roster;
@@ -101,10 +102,10 @@ class SupervisorController extends Controller
             'date' => ['required', 'date_format:Y-m-d', Rule::unique('rosters', Roster::DATE)],
             'supervisor_id' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
             'doctor_id' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
-            'caregiver_1' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
-            'caregiver_2' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
-            'caregiver_3' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
-            'caregiver_4' => ['nullable', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_1' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_2' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_3' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
+            'caregiver_4' => ['required', 'integer', Rule::exists('employees', Employee::EMPLOYEE_ID)],
         ]);
 
         $roleByField = [
@@ -128,11 +129,7 @@ class SupervisorController extends Controller
         $roleErrors = [];
 
         foreach ($roleByField as $field => $role) {
-            if (($validated[$field] ?? null) === null) {
-                continue;
-            }
-
-            $employee = $employees->get($validated[$field] ?? null);
+            $employee = $employees->get($validated[$field]);
 
             if ($employee?->user?->role?->role_name !== $role) {
                 $roleErrors[$field] = "Select a valid {$role}.";
@@ -165,11 +162,26 @@ class SupervisorController extends Controller
                 : ['prohibited'],
         ]);
 
-        DB::transaction(function () use ($user, $isEmployee, $validated): void {
+        $isPatient = $user->role->role_name === UserRole::PATIENT->value;
+
+        DB::transaction(function () use ($user, $isEmployee, $isPatient, $validated): void {
             if ($isEmployee) {
                 $user->employee()->firstOrCreate([], [
                     Employee::SALARY => $validated['salary'],
                 ]);
+            }
+
+            if ($isPatient) {
+                $patient = $user->patient()->lockForUpdate()->firstOrFail();
+
+                if ($patient->{Patient::GROUP_ID} === null) {
+                    $group = Care_Group::withCount('patients')
+                        ->orderBy('patients_count')
+                        ->orderBy(Care_Group::GROUP_ID)
+                        ->firstOrFail();
+
+                    $patient->update([Patient::GROUP_ID => $group->getKey()]);
+                }
             }
 
             $user->update([User::IS_APPROVED => true]);
