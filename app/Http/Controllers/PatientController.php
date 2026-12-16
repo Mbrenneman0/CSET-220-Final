@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\Care_Activity;
 use App\Models\Patient;
+use App\Models\Prescription;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,17 @@ class PatientController extends Controller
             ->whereDate(Care_Activity::DATE, $selectedDate)
             ->orderByDesc('id')
             ->first();
+
+        $patient->load([
+            'prescriptions' => fn($query) => $query
+                ->whereDate(Prescription::DATE, '<=', $selectedDate)
+                ->with([
+                    'morningMed',
+                    'afternoonMed',
+                    'nightMed',
+                ]),
+        ]);
+        $prescription = $patient->prescriptionOn(Carbon::parse($selectedDate));
 
         $appointments = Appointment::query()
             ->with('doctor.user:user_id,first_name,last_name')
@@ -67,6 +79,11 @@ class PatientController extends Controller
                     'night_meal' => $dailyActivity->night_meal,
                 ]
                 : null,
+            'prescribedMedications' => [
+                'morning_med' => $prescription?->morningMed?->medication_name,
+                'afternoon_med' => $prescription?->afternoonMed?->medication_name,
+                'night_med' => $prescription?->nightMed?->medication_name,
+            ],
             'appointments' => $appointments,
         ]);
     }
