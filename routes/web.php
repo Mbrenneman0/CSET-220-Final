@@ -34,6 +34,15 @@ Route::middleware(['auth', 'approved', 'verified'])->group(function () {
         ->middleware('role:' . UserRole::ADMIN->value . ',' . UserRole::SUPERVISOR->value)
         ->name('roster.create');
 
+    //create appointments
+    Route::middleware('role:' . UserRole::ADMIN->value . ',' . UserRole::SUPERVISOR->value)
+        ->group(function () {
+            Route::get('/appointments/create', [SupervisorController::class, 'NewAppointment'])
+                ->name('appointments.create');
+            Route::post('/appointments', [SupervisorController::class, 'CreateAppointment'])
+                ->name('appointments.store');
+        });
+
     // admin
     Route::prefix('admin')
         ->name('admin.')
