@@ -19,6 +19,7 @@ const search = ref('');
 const selectedEmployee = ref(null);
 
 const columns = [
+    { key: 'id', label: 'ID' },
     { key: 'name', label: 'Employee Name' },
     { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone Number' },
