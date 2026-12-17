@@ -137,7 +137,7 @@ class AdminController extends Controller
             ])
             ->withCount([
                 'appointments as completed_appointments_count' => fn($query) =>
-                    $query->where(Appointment::COMPLETED, true),
+                $query->where(Appointment::COMPLETED, true),
             ])
             ->withSum('payments', Payment::PAYMENT_AMOUNT)
             ->orderBy(Patient::PATIENT_ID)
@@ -183,7 +183,7 @@ class AdminController extends Controller
     public function CreateUserRole(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            Role::ROLE_NAME => ['required', 'string', 'max:255'],
+            Role::ROLE_NAME => ['required', 'string', 'max:255', 'unique:roles,role_name'],
             Role::ROLE_LEVEL => ['required', 'integer', 'min:0', 'max:65535'],
         ]);
 

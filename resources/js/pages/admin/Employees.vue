@@ -5,7 +5,7 @@ import iDataTable from '@/components/IDataTable.vue';
 
 import '../../../css/layouts/dashboard.css';
 import '../../../css/pages/patient-info.css';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import { UpdateSalary } from '@/actions/App/Http/Controllers/EmployeeController';
 
 const props = defineProps({
@@ -18,7 +18,10 @@ const props = defineProps({
 const search = ref('');
 const selectedEmployee = ref(null);
 
+const isAdmin = usePage().props.auth.user.role.role_name === 'admin';
+
 const columns = [
+    { key: 'id', label: 'ID' },
     { key: 'name', label: 'Employee Name' },
     { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone Number' },
@@ -117,7 +120,7 @@ function submitSalary() {
             </div>
 
             <button
-                v-if="!editingSalary"
+                v-if="isAdmin && !editingSalary"
                 type="button"
                 @click="beginSalaryEdit"
             >
@@ -125,7 +128,7 @@ function submitSalary() {
             </button>
 
             <form
-                v-else
+                v-else-if="isAdmin"
                 class="salary-editor"
                 @submit.prevent="submitSalary"
             >

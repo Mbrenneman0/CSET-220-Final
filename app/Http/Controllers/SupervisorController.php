@@ -18,6 +18,7 @@ use Inertia\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class SupervisorController extends Controller
 {
@@ -91,9 +92,153 @@ class SupervisorController extends Controller
         ]);
     }
 
-    public function CreateAppointment()
+    public function NewAppointment(): Response
     {
-        //
+        $today = today()->toDateString();
+
+        $patients = Patient::query()
+            ->with('user')
+            ->whereHas('user', fn ($query) => $query->where(User::IS_APPROVED, true))
+            ->whereNotNull(Patient::ADMISSION_DATE)
+            ->orderBy(Patient::PATIENT_ID)
+            ->get()
+            ->map(fn (Patient $patient): array => [
+                'id' => $patient->getKey(),
+                'name' => $patient->patient_name,
+                'admission_date' => $patient->admission_date->toDateString(),
+            ]);
+
+        $rosters = Roster::query()
+            ->with('doctor.user.role')
+            ->where(Roster::DATE, '>=', $today)
+            ->orderBy(Roster::DATE)
+            ->get()
+            ->map(function (Roster $roster): array {
+                $doctor = $this->scheduledDoctor($roster);
+
+                return [
+                    'date' => $roster->date->toDateString(),
+                    'doctor_name' => $doctor?->fullName(),
+                ];
+            });
+
+        return Inertia::render('shared/Create-Appointment', [
+            'patients' => $patients,
+            'rosters' => $rosters,
+            'today' => $today,
+            'timezone' => config('app.timezone'),
+            'storeUrl' => route('appointments.store'),
+            'cancelUrl' => route('dashboard'),
+        ]);
+    }
+
+    public function CreateAppointment(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'patient_id' => [
+                'required',
+                'integer',
+                Rule::exists('patients', Patient::PATIENT_ID),
+            ],
+            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'time' => ['required', 'date_format:H:i'],
+            'confirmed' => ['required', 'accepted'],
+            'doctor_id' => ['prohibited'],
+        ]);
+
+        $timeDate = $validated['date'] . ' ' . $validated['time'] . ':00';
+
+        try {
+            $doctorName = DB::transaction(function () use ($validated, $timeDate): string {
+                // Serialize bookings for this roster date.
+                $roster = Roster::query()
+                    ->whereKey($validated['date'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($roster === null) {
+                    throw ValidationException::withMessages([
+                        'date' => 'No roster exists for this date. Create its roster first.',
+                    ]);
+                }
+
+                $doctor = $this->scheduledDoctor($roster);
+
+                if ($doctor === null) {
+                    throw ValidationException::withMessages([
+                        'date' => 'This roster does not have an approved doctor.',
+                    ]);
+                }
+
+                $patient = Patient::query()
+                    ->with('user')
+                    ->find($validated['patient_id']);
+
+                if ($patient === null || $patient->user?->isApproved() !== true) {
+                    throw ValidationException::withMessages([
+                        'patient_id' => 'Select an approved patient.',
+                    ]);
+                }
+
+                if (
+                    $patient->admission_date === null
+                    || $validated['date'] < $patient->admission_date->toDateString()
+                ) {
+                    throw ValidationException::withMessages([
+                        'date' => 'The appointment must be on or after the admission date.',
+                    ]);
+                }
+
+                if ($timeDate < now()->toDateTimeString()) {
+                    throw ValidationException::withMessages([
+                        'time' => 'Choose an appointment time that has not passed.',
+                    ]);
+                }
+
+                if (Appointment::whereKey($timeDate)->exists()) {
+                    throw ValidationException::withMessages([
+                        'time' => 'That appointment time is already booked.',
+                    ]);
+                }
+
+                $appointment = new Appointment();
+                $appointment->patient_id = $patient->getKey();
+                $appointment->time_date = $timeDate;
+
+                // Core requirement 17: assignment comes from the database roster.
+                $appointment->doctor_id = $roster->doctor_id;
+                $appointment->completed = false;
+                $appointment->save();
+
+                return $doctor->fullName();
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages([
+                'time' => 'That appointment time was just booked. Choose another time.',
+            ]);
+        }
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Appointment created. Assigned doctor: ' . $doctorName . '.',
+        ]);
+
+        return to_route('dashboard', ['date' => $validated['date']]);
+    }
+
+    private function scheduledDoctor(Roster $roster): ?Employee
+    {
+        $roster->loadMissing('doctor.user.role');
+        $doctor = $roster->doctor;
+
+        if (
+            $doctor?->user?->isApproved() !== true
+            || $doctor->user->role?->role_name !== UserRole::DOCTOR->value
+        ) {
+            return null;
+        }
+
+        return $doctor;
     }
 
     public function CreateRoster(Request $request): RedirectResponse
